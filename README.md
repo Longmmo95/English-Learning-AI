@@ -5,7 +5,7 @@ Website học tiếng Anh độc lập cho người Việt mới bắt đầu (A
 ## URL GitHub Pages hiện có (công khai)
 - Website: https://longmmo95.github.io/English-Learning-AI/
 - Nhánh phát triển hiện tại: `feature/pronunciada-integration`.
-- PR #1 vẫn trỏ tới `feature/interactive-flashcards`; nhánh phát triển hiện tại có thêm 19 commit phía trước nhánh PR. Không tự rebase, đổi head PR hoặc merge.
+- PR #1 vẫn trỏ tới `feature/interactive-flashcards`; nhánh phát triển hiện tại có các commit bổ sung so với nhánh PR; xem [GitHub Compare](https://github.com/Longmmo95/English-Learning-AI/compare/feature/interactive-flashcards...feature/pronunciada-integration) để biết chênh lệch hiện tại. Không tự rebase, đổi head PR hoặc merge.
 
 ## Trạng thái xuất bản và an toàn
 
@@ -15,7 +15,7 @@ Website học tiếng Anh độc lập cho người Việt mới bắt đầu (A
 - Workflow mới đóng gói thêm manifest, icon và service worker; bản Pages cũ có thể chưa có đủ các tệp này.
 - GitHub chỉ cho chạy `workflow_dispatch` từ giao diện khi workflow đã có trên nhánh mặc định. CI và Pages workflow hiện nằm trên các nhánh feature, chưa được đưa lên `main`; không tự sao chép workflow hoặc thay đổi nhánh mặc định. Việc xuất bản vẫn cần chủ repository chủ động duyệt.
 
-## Kiểm chứng CI gần nhất — 28/11/2026
+## CI baseline đã xác minh — 28/11/2026 (run #181)
 - GitHub Actions #181 trên commit `16e981a1392e703a574962bb3e6e6ae921a64683`: cả 5 job đều thành công (frontend, backend, Hugging Face adapter, Docker build/health và Pronunciada CPU smoke test).
 - Backend: `42 passed`; Docker `GET /health` trả HTTP 200.
 - Pronunciada 1.1.1 CPU INT8 căn chỉnh 6 từ và trả xác suất riêng từng từ trên âm thanh eSpeak tổng hợp. Đây chỉ là smoke test kỹ thuật, không phải kiểm định độ chính xác trên người học Việt Nam.
