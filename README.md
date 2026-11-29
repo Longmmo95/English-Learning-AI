@@ -19,6 +19,7 @@ Website học tiếng Anh độc lập cho người Việt mới bắt đầu (A
 - GitHub Actions #181 trên commit `16e981a1392e703a574962bb3e6e6ae921a64683`: cả 5 job đều thành công (frontend, backend, Hugging Face adapter, Docker build/health và Pronunciada CPU smoke test).
 - Backend: `42 passed`; Docker `GET /health` trả HTTP 200.
 - Pronunciada 1.1.1 CPU INT8 căn chỉnh 6 từ và trả xác suất riêng từng từ trên âm thanh eSpeak tổng hợp. Đây chỉ là smoke test kỹ thuật, không phải kiểm định độ chính xác trên người học Việt Nam.
+- Latest feature CI #183 trên commit mã `b5140cb2793417b72e0d606406fac7026aa30692`: 5/5 job thành công; backend `42 passed`; Docker health HTTP 200; Pronunciada CPU INT8 trả 6 xác suất từ trên eSpeak tổng hợp. Commit sau đó chỉ cập nhật tài liệu với `[skip ci]`, không thay đổi mã đã kiểm thử.
 
 ## Tính năng hiện có
 - [x] Trang tổng quan và lộ trình 12 bài học A1, gồm 114 từ vựng, 60 mẫu câu song ngữ và 12 câu hỏi ngữ pháp: chào hỏi, gia đình, công việc hằng ngày, đồ ăn & thức uống, mua sắm, địa điểm & chỉ đường, số đếm & thời gian, nhà cửa, phương tiện, thời tiết & quần áo, sở thích và sức khỏe.

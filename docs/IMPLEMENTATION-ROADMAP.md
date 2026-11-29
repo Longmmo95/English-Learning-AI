@@ -18,7 +18,8 @@ Repository state at start:
 - Existing A1 frontend: 12 topics, 114 vocabulary items, 60 example phrases, 12 grammar practice items.
 - Existing browser features: dashboard, lesson path, vocabulary with IPA and browser TTS, listening comprehension, flashcards, speaking capture, review, local progress and JSON backup/merge.
 - Existing backend: FastAPI lesson endpoints and optional OpenPronounce 0.4.0 pronunciation adapter.
-- Verified baseline CI run #181 on commit `16e981a1392e703a574962bb3e6e6ae921a64683`: all five jobs succeeded; backend `42 passed`, Docker health returned HTTP 200, and Pronunciada CPU INT8 smoke inference aligned six words and returned six word probabilities on synthetic eSpeak audio.
+- Latest feature CI #183 on code commit `b5140cb2793417b72e0d606406fac7026aa30692`: all five jobs succeeded; backend `42 passed`, Docker health returned HTTP 200, and Pronunciada CPU INT8 smoke inference aligned six words and returned six word probabilities on synthetic eSpeak audio.
+- Earlier baseline CI #181 on `16e981a1392e703a574962bb3e6e6ae921a64683` also passed all five jobs. The later `60e1a9d` and documentation-only update commits use `[skip ci]` and do not change tested code.
 - The smoke test verifies that the model loads and runs, not that it scores Vietnamese learner speech accurately. The API adapter is connected on this feature branch, but public backend deployment and real learner-accent validation remain outstanding.
 - PR #1 remains open/draft and still targets `feature/interactive-flashcards` at `b8e14d607335da8c3e46a8e7b2db88c8a9ec171f`. The active work branch `feature/pronunciada-integration` contains additional commits relative to the PR head; see [GitHub Compare](https://github.com/Longmmo95/English-Learning-AI/compare/feature/interactive-flashcards...feature/pronunciada-integration). Do not rebase, retarget or merge automatically.
 
@@ -88,10 +89,10 @@ Implemented on `feature/pronunciada-integration`:
 - Connected the speaking UI to the precise endpoint and added sentence, word and phoneme probabilities.
 - Updated learner-facing labels to say model probability rather than word accuracy; added full-recording playback and per-word audio segment replay when timestamps are returned.
 - Added API contract tests, CI assertions, setup documentation and third-party notices.
-- Latest CI #181 passed all five jobs, including the CPU model smoke test and Docker health check. No Pages deployment, main-branch change, PR merge or legacy-site modification was made.
+- Latest feature CI #183 passed all five jobs, including the CPU model smoke test and Docker health check. No Pages deployment, main-branch change, PR merge or legacy-site modification was made.
 
 Still required before M1 is complete:
-- Re-run CI after the learner-facing playback/documentation update and verify all five jobs.
+- The learner-facing playback/documentation code update is covered by CI #183; all five jobs passed.
 - Test actual recorded speech (not only eSpeak synthetic audio), including quiet, noisy, clipped and Vietnamese-accented learner samples.
 - Verify backend CORS/HTTPS and model cache on the target host; no public backend is deployed.
 - Confirm the UI end-to-end against a running backend and real microphone permissions, including Safari on iPhone.
