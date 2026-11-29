@@ -20,7 +20,7 @@ Repository state at start:
 - Existing backend: FastAPI lesson endpoints and optional OpenPronounce 0.4.0 pronunciation adapter.
 - Latest CI run #181 on commit `16e981a1392e703a574962bb3e6e6ae921a64683`: all five jobs succeeded; backend `42 passed`, Docker health returned HTTP 200, and Pronunciada CPU INT8 smoke inference aligned six words and returned six word probabilities on synthetic eSpeak audio.
 - The smoke test verifies that the model loads and runs, not that it scores Vietnamese learner speech accurately. The API adapter is connected on this feature branch, but public backend deployment and real learner-accent validation remain outstanding.
-- PR #1 remains open/draft and still targets `feature/interactive-flashcards` at `b8e14d607335da8c3e46a8e7b2db88c8a9ec171f`. The active work branch `feature/pronunciada-integration` is 18 commits ahead of that PR branch; do not rebase, retarget or merge automatically.
+- PR #1 remains open/draft and still targets `feature/interactive-flashcards` at `b8e14d607335da8c3e46a8e7b2db88c8a9ec171f`. The active work branch `feature/pronunciada-integration` is 19 commits ahead of that PR branch; do not rebase, retarget or merge automatically.
 
 ## Milestones
 

@@ -170,7 +170,7 @@ function speaking(){
  let recorder=null,stream=null,chunks=[],recording=false,recordingTimeout=null,discardRecording=false;
  let recordingPlayback=null,recordingPlaybackUrl=null,stopPlaybackAt=null;
  window.stopSpeakingCapture=()=>{
-  if(!recording&&!stream)return;
+  if(!recording&&!stream){clearRecordingPlayback();return;}
   discardRecording=true;recording=false;clearTimeout(recordingTimeout);recordingTimeout=null;
   if(recorder&&recorder.state!=="inactive")recorder.stop();
   if(stream)stream.getTracks().forEach(track=>track.stop());stream=null;chunks=[];

@@ -40,7 +40,7 @@ jobs:
           from pathlib import Path
           readme = Path("README.md").read_text(encoding="utf-8")
           assert "`feature/pronunciada-integration`" in readme
-          assert "CI #181" in readme
+          assert "GitHub Actions #181" in readme
           assert "PR #1" in readme
           html = Path("index.html").read_text(encoding="utf-8")
           app = Path("app.js").read_text(encoding="utf-8")
@@ -70,6 +70,7 @@ jobs:
           assert '/api/v1/pronunciation/analyze-precise' in app
           assert 'Xác suất mô hình cho từ' in app
           assert 'data-pronunciation-start' in app and 'data-pronunciation-end' in app
+          assert "if(!recording&&!stream){clearRecordingPlayback();return;}" in app
           assert 'Nghe lại đoạn từ' in app
           assert 'Độ chính xác ước lượng' not in app
           precise = Path("backend/app/pronunciada_engine.py").read_text(encoding="utf-8")

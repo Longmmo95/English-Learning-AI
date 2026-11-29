@@ -5,7 +5,7 @@ Website học tiếng Anh độc lập cho người Việt mới bắt đầu (A
 ## URL GitHub Pages hiện có (công khai)
 - Website: https://longmmo95.github.io/English-Learning-AI/
 - Nhánh phát triển hiện tại: `feature/pronunciada-integration`.
-- PR #1 vẫn trỏ tới `feature/interactive-flashcards`; nhánh phát triển hiện tại có thêm 18 commit phía trước nhánh PR. Không tự rebase, đổi head PR hoặc merge.
+- PR #1 vẫn trỏ tới `feature/interactive-flashcards`; nhánh phát triển hiện tại có thêm 19 commit phía trước nhánh PR. Không tự rebase, đổi head PR hoặc merge.
 
 ## Trạng thái xuất bản và an toàn
 
