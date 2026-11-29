@@ -38,6 +38,10 @@ jobs:
         run: |
           python - <<'PY'
           from pathlib import Path
+          readme = Path("README.md").read_text(encoding="utf-8")
+          assert "`feature/pronunciada-integration`" in readme
+          assert "CI #181" in readme
+          assert "PR #1" in readme
           html = Path("index.html").read_text(encoding="utf-8")
           app = Path("app.js").read_text(encoding="utf-8")
           cards = Path("flashcards.js").read_text(encoding="utf-8")
@@ -64,7 +68,10 @@ jobs:
           assert "if(discardRecording)" in app
           assert '/api/v1/pronunciation/analyze' in app
           assert '/api/v1/pronunciation/analyze-precise' in app
-          assert 'wordScores' in app
+          assert 'Xác suất mô hình cho từ' in app
+          assert 'data-pronunciation-start' in app and 'data-pronunciation-end' in app
+          assert 'Nghe lại đoạn từ' in app
+          assert 'Độ chính xác ước lượng' not in app
           precise = Path("backend/app/pronunciada_engine.py").read_text(encoding="utf-8")
           assert 'Scorer("en", precision="int8"' in precise
           assert 'TemporaryDirectory' in precise and 'ffmpeg' in precise
@@ -84,7 +91,8 @@ jobs:
           assert 'data-lesson-id="daily-routine"' in html
           assert "const grammarLessons =" in app
           assert "data-grammar-option" in app
-          assert "Điểm tổng câu (tham khảo)" in app
+          assert "Xác suất mô hình cho cả câu" in app
+          assert "score_probability" in app and "word_level_scores!==true" in app
           assert "chưa xác minh model weights hoặc suy luận thật" in app
           assert "Độ tin cậy phát hiện lỗi" in app
           dockerfile = Path("backend/Dockerfile.pronunciation").read_text(encoding="utf-8")
@@ -100,6 +108,7 @@ jobs:
           css = Path("styles.css").read_text(encoding="utf-8")
           assert "@media(max-width:850px)" in css
           assert "@media(max-width:620px)" in css
+          assert ".pronunciation-audio" in css and ".pronunciation-segment" in css
           assert ".listening-options" in css and ".listening-choice.is-correct" in css
           assert 'function listening()' in app and 'data-listening-option' in app
           assert 'wrongQuestions.push(q)' in app

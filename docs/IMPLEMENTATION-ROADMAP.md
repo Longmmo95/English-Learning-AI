@@ -1,6 +1,6 @@
 # English Learning AI — Implementation Roadmap
 
-Updated: 2026-11-28
+Updated: 2026-11-29
 
 ## Safety boundary
 
@@ -18,9 +18,9 @@ Repository state at start:
 - Existing A1 frontend: 12 topics, 114 vocabulary items, 60 example phrases, 12 grammar practice items.
 - Existing browser features: dashboard, lesson path, vocabulary with IPA and browser TTS, listening comprehension, flashcards, speaking capture, review, local progress and JSON backup/merge.
 - Existing backend: FastAPI lesson endpoints and optional OpenPronounce 0.4.0 pronunciation adapter.
-- Existing CI run #164 on commit `b8e14d607335da8c3e46a8e7b2db88c8a9ec171f`: all five jobs succeeded (frontend integration, backend API tests, Hugging Face adapter syntax, Docker health smoke test, Pronunciada 1.1.1 CPU inference smoke test).
-- The Pronunciada smoke test verifies that the package can load its INT8 model and return per-word probabilities on deterministic eSpeak audio. It does not yet mean the website API uses Pronunciada, and it is not a learner-accent accuracy study.
-- The current PR #1 is still open and draft. GitHub reports its merge state as dirty; do not merge or rebase it as part of this work.
+- Latest CI run #181 on commit `16e981a1392e703a574962bb3e6e6ae921a64683`: all five jobs succeeded; backend `42 passed`, Docker health returned HTTP 200, and Pronunciada CPU INT8 smoke inference aligned six words and returned six word probabilities on synthetic eSpeak audio.
+- The smoke test verifies that the model loads and runs, not that it scores Vietnamese learner speech accurately. The API adapter is connected on this feature branch, but public backend deployment and real learner-accent validation remain outstanding.
+- PR #1 remains open/draft and still targets `feature/interactive-flashcards` at `b8e14d607335da8c3e46a8e7b2db88c8a9ec171f`. The active work branch `feature/pronunciada-integration` is 18 commits ahead of that PR branch; do not rebase, retarget or merge automatically.
 
 ## Milestones
 
@@ -42,6 +42,8 @@ Repository state at start:
 - Explain that probabilities are estimates, not exam grades.
 - Add repeat-practice flow for low-confidence words and accessible controls.
 - Test desktop/mobile layouts and microphone permission/error states.
+
+Implemented on 2026-11-29: the UI labels outputs as model probabilities, shows valid word/phoneme timestamps, and replays each word's segment from the original local recording. No per-word threshold is presented as a pass/fail grade; learner-specific thresholds remain deferred until real Vietnamese-accent recordings are evaluated.
 
 ### M3 — Learning quality and spaced repetition
 - Validate every lesson's word/phrase/grammar counts and answer keys.
@@ -78,17 +80,18 @@ A milestone is complete only when:
 - Pronunciada includes third-party model/data licensing obligations; retain upstream attribution and review its NOTICE/licensing files before redistribution.
 
 
-## Delivery update — 2026-11-28
+## Delivery update — 2026-11-29
 
 Implemented on `feature/pronunciada-integration`:
 - Added an isolated Pronunciada 1.1.1 adapter and separate `/precise-status` + `/analyze-precise` endpoints; the OpenPronounce endpoint remains available.
 - Added CPU INT8 scoring, 16 kHz mono WAV normalization, upload/duration checks, temporary-file cleanup, serialized inference and strict probability validation.
-- Connected the speaking UI to the precise endpoint and added sentence, word and phoneme feedback.
+- Connected the speaking UI to the precise endpoint and added sentence, word and phoneme probabilities.
+- Updated learner-facing labels to say model probability rather than word accuracy; added full-recording playback and per-word audio segment replay when timestamps are returned.
 - Added API contract tests, CI assertions, setup documentation and third-party notices.
-- The new branch has its own CI trigger. No Pages deployment, main-branch change, PR merge or legacy-site modification was made.
+- Latest CI #181 passed all five jobs, including the CPU model smoke test and Docker health check. No Pages deployment, main-branch change, PR merge or legacy-site modification was made.
 
 Still required before M1 is complete:
-- Confirm the latest CI run succeeds on the final branch head, including Docker build/health test.
+- Re-run CI after the learner-facing playback/documentation update and verify all five jobs.
 - Test actual recorded speech (not only eSpeak synthetic audio), including quiet, noisy, clipped and Vietnamese-accented learner samples.
 - Verify backend CORS/HTTPS and model cache on the target host; no public backend is deployed.
-- Confirm the UI end-to-end against a running backend and real microphone permissions.
+- Confirm the UI end-to-end against a running backend and real microphone permissions, including Safari on iPhone.

@@ -168,49 +168,117 @@ function speaking(){
  const apiKey="ela-pronunciation-api-url";
  apiInput.value=localStorage.getItem(apiKey)||"";
  let recorder=null,stream=null,chunks=[],recording=false,recordingTimeout=null,discardRecording=false;
+ let recordingPlayback=null,recordingPlaybackUrl=null,stopPlaybackAt=null;
  window.stopSpeakingCapture=()=>{
   if(!recording&&!stream)return;
   discardRecording=true;recording=false;clearTimeout(recordingTimeout);recordingTimeout=null;
   if(recorder&&recorder.state!=="inactive")recorder.stop();
   if(stream)stream.getTracks().forEach(track=>track.stop());stream=null;chunks=[];
+  clearRecordingPlayback();
   recordButton.disabled=false;recordButton.textContent="🎙 Ghi âm và chấm AI theo từ";recordButton.classList.remove("recording");
  };
  function current(){return phrases[Number(select.value)]}
  function safe(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
- function renderTarget(){const p=current();target.innerHTML="<b>"+safe(p.text)+"</b><small>"+safe(p.meaning)+" · "+safe(p.lesson)+"</small>";result.classList.add("hidden")}
+ function clearRecordingPlayback(){
+  if(recordingPlayback&&stopPlaybackAt)recordingPlayback.removeEventListener("timeupdate",stopPlaybackAt);
+  stopPlaybackAt=null;
+  if(recordingPlayback){
+   recordingPlayback.pause();
+   recordingPlayback.removeAttribute("src");
+   recordingPlayback.load();
+   recordingPlayback=null;
+  }
+  if(recordingPlaybackUrl&&typeof URL!=="undefined"&&typeof URL.revokeObjectURL==="function")URL.revokeObjectURL(recordingPlaybackUrl);
+  recordingPlaybackUrl=null;
+ }
+ function renderTarget(){clearRecordingPlayback();const p=current();target.innerHTML="<b>"+safe(p.text)+"</b><small>"+safe(p.meaning)+" · "+safe(p.lesson)+"</small>";result.classList.add("hidden")}
  function apiBase(){return (localStorage.getItem(apiKey)||"").replace(/\/+$/,"")}
- function renderAnalysis(data){
-  const rawScore=data?.score;const score=typeof rawScore==="number"&&Number.isFinite(rawScore)&&rawScore>=0&&rawScore<=100?Math.round(rawScore):null;if(score===null)throw new Error("Máy chủ không trả về điểm phát âm hợp lệ; không hiển thị điểm.");const diff=data.differences||{},errors=Array.isArray(data.coaching)?data.coaching:Array.isArray(diff.errors)?diff.errors:[];
+ function renderAnalysis(data, blob){
+  if(data?.engine!=="Pronunciada 1.1.1"||data.word_level_scores!==true||!Array.isArray(data.words)||!data.words.length){
+   throw new Error("Backend chưa trả kết quả Pronunciada có xác suất riêng từng từ; không hiển thị điểm.");
+  }
+  const rawScore=data.score,rawProbability=data.score_probability;
+  if(typeof rawScore!=="number"||!Number.isFinite(rawScore)||rawScore<0||rawScore>100||
+     typeof rawProbability!=="number"||!Number.isFinite(rawProbability)||rawProbability<0||rawProbability>1||
+     Math.abs(rawScore/100-rawProbability)>0.02){
+   throw new Error("Máy chủ không trả về xác suất câu hợp lệ; không hiển thị điểm.");
+  }
+  clearRecordingPlayback();
+  if(blob&&typeof URL!=="undefined"&&typeof URL.createObjectURL==="function"){
+   try{recordingPlaybackUrl=URL.createObjectURL(blob)}catch(error){recordingPlaybackUrl=null}
+  }
+  const sentencePercent=Math.round(rawProbability*100);
+  const errors=Array.isArray(data.coaching)?data.coaching:[];
   const errorHtml=errors.length?errors.map(item=>{
    const confidence=typeof item.confidence==="number"&&Number.isFinite(item.confidence)&&item.confidence>=0&&item.confidence<=1?Math.round(item.confidence*100):null;
-   return '<div class="pronunciation-error"><b>'+safe(item.word||"Từ cần luyện")+'</b><small>Mong đợi: /'+safe(item.expected||"—")+'/</small><small>Nhận diện: /'+safe(item.actual||item.heard||"không nhận diện được")+'/</small>'+(confidence===null?"":'<small>Độ tin cậy phát hiện lỗi: '+confidence+'%</small>')+'</div>';
-  }).join(""):'<p class="word-match">Không phát hiện lỗi âm vị đáng kể trong câu này. Hãy nghe lại để tự kiểm tra.</p>';
-  const wordScores=Array.isArray(data.words)?data.words.map(word=>{
-   const probability=typeof word.probability==="number"&&Number.isFinite(word.probability)&&word.probability>=0&&word.probability<=1?Math.round(word.probability*100):null;
-   if(probability===null)return "";
-   const phones=Array.isArray(word.phones)?word.phones.map(phone=>safe(phone.ipa)+" "+Math.round(phone.probability*100)+"%").join(" · "):"";
-   return '<div class="pronunciation-error"><b>'+safe(word.text)+'</b><small>Độ chính xác ước lượng: '+probability+'%</small>'+(phones?'<small>Âm vị: '+phones+'</small>':"")+'</div>';
-  }).join(""):"";
-  result.innerHTML='<div class="pronunciation-score"><span>Điểm tổng câu (tham khảo)</span><strong>'+ score+'<small>/100</small></strong></div>'+
-   (wordScores?'<b>Điểm ước lượng theo từng từ:</b>'+wordScores:"")+
-   '<b>Câu đã chấm:</b><p>'+safe(data.text||current().text)+'</p>'+
-   '<b>Những từ nên luyện lại:</b>'+errorHtml+
-   '<p class="muted">WER: '+safe(diff.word_error_rate??"—")+' · Phoneme error rate: '+safe(diff.phoneme_error_rate??"—")+'</p>'+
-   '<p class="muted">Điểm 0–100 áp dụng cho toàn câu. Độ tin cậy bên cạnh từng lỗi là độ tin cậy phát hiện lỗi của mô hình, không phải điểm số riêng của từ.</p>'+
-   '<p class="muted">Kết quả do mô hình âm thanh Pronunciada tạo ra. Xác suất là ước lượng, không phải điểm thi hoặc chứng nhận trình độ.</p>';
+   const errorProbability=typeof item.error_probability==="number"&&Number.isFinite(item.error_probability)&&item.error_probability>=0&&item.error_probability<=1?Math.round(item.error_probability*100):null;
+   return '<div class="pronunciation-error"><b>'+safe(item.word||"Từ cần luyện")+'</b><small>Mong đợi: /'+safe(item.expected||"—")+'/</small><small>Âm thanh nhận được: /'+safe(item.heard||"chưa có dữ liệu")+'/</small>'+(confidence===null?"":'<small>Độ tin cậy phát hiện lỗi: '+confidence+'%</small>')+(errorProbability===null?"":'<small>Xác suất lỗi ước lượng: '+errorProbability+'%</small>')+'</div>';
+  }).join(""):'<p class="muted">Mô hình không trả về gợi ý lỗi cụ thể cho câu này. Điều đó không đồng nghĩa phát âm hoàn hảo.</p>';
+  const wordHtml=data.words.map((word,index)=>{
+   const probability=typeof word?.probability==="number"&&Number.isFinite(word.probability)&&word.probability>=0&&word.probability<=1?word.probability:null;
+   if(probability===null||typeof word.text!=="string"||!word.text.trim())throw new Error("Kết quả từ thứ "+(index+1)+" không hợp lệ; không hiển thị điểm.");
+   const start=typeof word.start==="number"&&Number.isFinite(word.start)&&word.start>=0?word.start:null;
+   const end=typeof word.end==="number"&&Number.isFinite(word.end)&&start!==null&&word.end>start?word.end:null;
+   const timing=end!==null?'<small>Vị trí trong câu: '+start.toFixed(2)+'–'+end.toFixed(2)+' giây</small>':"";
+   const phones=data.phoneme_level_scores===true&&Array.isArray(word.phones)?word.phones.map(phone=>{
+    const p=typeof phone?.probability==="number"&&Number.isFinite(phone.probability)&&phone.probability>=0&&phone.probability<=1?phone.probability:null;
+    if(p===null||typeof phone.ipa!=="string")return "";
+    return '<span>/'+safe(phone.ipa)+'/ · '+Math.round(p*100)+'%</span>';
+   }).filter(Boolean).join(" · "):"";
+   const replay=recordingPlaybackUrl&&end!==null?'<button class="action pronunciation-segment" type="button" data-pronunciation-start="'+start+'" data-pronunciation-end="'+end+'" aria-label="Nghe lại đoạn âm thanh của từ '+safe(word.text)+'">▶ Nghe lại đoạn từ</button>':"";
+   return '<div class="pronunciation-error pronunciation-word"><b>'+safe(word.text)+'</b><small>Xác suất mô hình cho từ: '+Math.round(probability*100)+'%</small>'+timing+(phones?'<small>Âm vị: '+phones+'</small>':"")+replay+'</div>';
+  }).join("");
+  const audioHtml=recordingPlaybackUrl?'<audio id="pronunciation-recording" class="pronunciation-audio" controls preload="metadata" playsinline aria-label="Nghe lại toàn bộ bản ghi âm" src="'+safe(recordingPlaybackUrl)+'"></audio>':"";
+  const quality=data.audio_quality&&typeof data.audio_quality==="object"?data.audio_quality:{};
+  const issues=Array.isArray(quality.issues)?quality.issues.map(issue=>typeof issue==="string"?issue:issue&&typeof issue.message==="string"?issue.message:issue&&typeof issue.code==="string"?issue.code:"").filter(Boolean):[];
+  const warnings=Array.isArray(data.warnings)?data.warnings.filter(item=>typeof item==="string"&&item.trim()):[];
+  const qualityHtml=issues.length||warnings.length||quality.retry_recommended?
+   '<div class="pronunciation-error"><b>Chất lượng bản ghi</b>'+issues.map(issue=>'<small>'+safe(issue)+'</small>').join("")+warnings.map(warning=>'<small>'+safe(warning)+'</small>').join("")+(quality.retry_recommended?'<small>Nên ghi âm lại ở nơi yên tĩnh, giữ micro ổn định và đọc rõ câu mẫu.</small>':"")+'</div>':"";
+  const metrics=[["Độ trôi chảy (ước lượng)",data.fluency_probability],["Độ đầy đủ (ước lượng)",data.completeness_probability]].filter(item=>typeof item[1]==="number"&&Number.isFinite(item[1])&&item[1]>=0&&item[1]<=1);
+  const metricsHtml=metrics.length?'<div class="pronunciation-error"><b>Chỉ số bổ sung</b>'+metrics.map(item=>'<small>'+item[0]+': '+Math.round(item[1]*100)+'%</small>').join("")+'</div>':"";
+  result.innerHTML='<div class="pronunciation-score"><span>Xác suất mô hình cho cả câu</span><strong>'+sentencePercent+'<small>%</small></strong></div>'+
+   '<p class="muted">Xác suất do mô hình trả về; đây không phải điểm thi hoặc chứng nhận trình độ.</p>'+
+   audioHtml+
+   '<b>Xác suất mô hình theo từng từ:</b>'+wordHtml+
+   '<b>Gợi ý phát âm từ mô hình:</b>'+errorHtml+
+   qualityHtml+metricsHtml+
+   '<p class="muted">Các mốc thời gian dùng để phát lại đoạn tương ứng trong bản ghi gốc. Âm vị và xác suất chỉ hiển thị khi engine trả dữ liệu hợp lệ.</p>'+
+   '<p class="muted">Kết quả chưa được hiệu chuẩn riêng cho giọng người học Việt Nam; hãy dùng như phản hồi luyện tập, không xem là kết luận tuyệt đối.</p>';
+  recordingPlayback=result.querySelector("#pronunciation-recording");
+  result.querySelectorAll("[data-pronunciation-start]").forEach(button=>button.addEventListener("click",()=>{
+   if(!recordingPlayback){status.textContent="Không còn bản ghi để phát lại. Hãy ghi âm và phân tích lại.";return}
+   const segmentStart=Number(button.dataset.pronunciationStart),segmentEnd=Number(button.dataset.pronunciationEnd);
+   if(!Number.isFinite(segmentStart)||!Number.isFinite(segmentEnd)||segmentStart<0||segmentEnd<=segmentStart){status.textContent="Mốc thời gian của từ không hợp lệ.";return}
+   if(Number.isFinite(recordingPlayback.duration)&&segmentEnd>recordingPlayback.duration+0.1){status.textContent="Đoạn âm thanh của từ nằm ngoài bản ghi.";return}
+   if(stopPlaybackAt)recordingPlayback.removeEventListener("timeupdate",stopPlaybackAt);
+   recordingPlayback.pause();
+   stopPlaybackAt=()=>{
+    if(recordingPlayback&&recordingPlayback.currentTime>=segmentEnd){
+     recordingPlayback.pause();
+     recordingPlayback.removeEventListener("timeupdate",stopPlaybackAt);
+     stopPlaybackAt=null;
+    }
+   };
+   recordingPlayback.addEventListener("timeupdate",stopPlaybackAt);
+   try{
+    recordingPlayback.currentTime=segmentStart;
+    const playback=recordingPlayback.play();
+    if(playback&&typeof playback.catch==="function")playback.catch(()=>status.textContent="Không phát lại được đoạn âm thanh. Hãy dùng nút nghe toàn bộ bản ghi.");
+   }catch(error){status.textContent="Không thể phát lại đoạn âm thanh: "+error.message}
+  }));
   result.classList.remove("hidden");markStudyDay();
  }
  async function submitRecording(blob){
   const base=apiBase();
   if(!base){status.textContent="Bạn chưa nhập địa chỉ backend. Hãy nhập URL HTTPS của máy chủ Pronunciada rồi lưu.";return}
-  result.classList.add("hidden");result.replaceChildren();const form=new FormData();const mime=(blob.type||"").toLowerCase();const extension=mime.includes("ogg")?"ogg":mime.includes("wav")?"wav":mime.includes("mp4")?"m4a":"webm";form.append("file",blob,"practice."+extension);form.append("expected_text",current().text);
+  clearRecordingPlayback();result.classList.add("hidden");result.replaceChildren();const form=new FormData();const mime=(blob.type||"").toLowerCase();const extension=mime.includes("ogg")?"ogg":mime.includes("wav")?"wav":mime.includes("mp4")?"m4a":"webm";form.append("file",blob,"practice."+extension);form.append("expected_text",current().text);
   status.textContent="Đang tải bản ghi và chấm từng từ/âm vị. Lần đầu máy chủ có thể cần tải mô hình INT8 nên sẽ mất thời gian.";
   recordButton.disabled=true;
   try{
    const response=await fetch(base+"/api/v1/pronunciation/analyze-precise",{method:"POST",body:form});
    const payload=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(payload.detail||("Máy chủ trả về lỗi "+response.status));
-   renderAnalysis(payload);status.textContent="Đã phân tích xong. Nghe lại câu mẫu và thử thêm lần nữa nhé.";
+   renderAnalysis(payload,blob);status.textContent="Đã phân tích xong. Nghe lại câu mẫu và thử thêm lần nữa nhé.";
   }catch(error){status.textContent="Chưa phân tích được: "+error.message+" Hãy kiểm tra URL, HTTPS, CORS và trạng thái backend."}
   finally{recordButton.disabled=false}
  }

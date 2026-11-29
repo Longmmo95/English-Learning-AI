@@ -4,8 +4,8 @@ Website học tiếng Anh độc lập cho người Việt mới bắt đầu (A
 
 ## URL GitHub Pages hiện có (công khai)
 - Website: https://longmmo95.github.io/English-Learning-AI/
-- Nhánh thử nghiệm: `feature/interactive-flashcards`
-- Mọi thay đổi hiện được kiểm tra trên nhánh thử nghiệm; chưa tự động gộp vào `main`.
+- Nhánh phát triển hiện tại: `feature/pronunciada-integration`.
+- PR #1 vẫn trỏ tới `feature/interactive-flashcards`; nhánh phát triển hiện tại có thêm 18 commit phía trước nhánh PR. Không tự rebase, đổi head PR hoặc merge.
 
 ## Trạng thái xuất bản và an toàn
 
@@ -13,14 +13,19 @@ Website học tiếng Anh độc lập cho người Việt mới bắt đầu (A
 - Để tránh tự động xuất bản thay đổi chưa được anh duyệt, workflow Pages hiện chỉ cho phép chạy thủ công và yêu cầu xác nhận rõ ràng trước khi deploy công khai.
 - Lần cập nhật này không chạy deploy. URL công khai hiện tại giữ nguyên bản đã xuất bản trước đó cho đến khi chủ repository chủ động xác nhận một lần xuất bản mới.
 - Workflow mới đóng gói thêm manifest, icon và service worker; bản Pages cũ có thể chưa có đủ các tệp này.
-- GitHub chỉ cho chạy `workflow_dispatch` khi file workflow đã có trên nhánh mặc định. Workflow hiện chỉ nằm trên `feature/interactive-flashcards`, nên nút chạy thủ công chỉ xuất hiện sau khi chủ repository duyệt đưa workflow lên `main`; PR chưa được merge và automation không tự làm việc đó.
+- GitHub chỉ cho chạy `workflow_dispatch` từ giao diện khi workflow đã có trên nhánh mặc định. CI và Pages workflow hiện nằm trên các nhánh feature, chưa được đưa lên `main`; không tự sao chép workflow hoặc thay đổi nhánh mặc định. Việc xuất bản vẫn cần chủ repository chủ động duyệt.
+
+## Kiểm chứng CI gần nhất — 28/11/2026
+- GitHub Actions #181 trên commit `16e981a1392e703a574962bb3e6e6ae921a64683`: cả 5 job đều thành công (frontend, backend, Hugging Face adapter, Docker build/health và Pronunciada CPU smoke test).
+- Backend: `42 passed`; Docker `GET /health` trả HTTP 200.
+- Pronunciada 1.1.1 CPU INT8 căn chỉnh 6 từ và trả xác suất riêng từng từ trên âm thanh eSpeak tổng hợp. Đây chỉ là smoke test kỹ thuật, không phải kiểm định độ chính xác trên người học Việt Nam.
 
 ## Tính năng hiện có
 - [x] Trang tổng quan và lộ trình 12 bài học A1, gồm 114 từ vựng, 60 mẫu câu song ngữ và 12 câu hỏi ngữ pháp: chào hỏi, gia đình, công việc hằng ngày, đồ ăn & thức uống, mua sắm, địa điểm & chỉ đường, số đếm & thời gian, nhà cửa, phương tiện, thời tiết & quần áo, sở thích và sức khỏe.
 - [x] Từ vựng, phiên âm IPA, mẫu câu song ngữ và đọc mẫu bằng Web Speech API.
 - [x] Luyện nghe hiểu A1: nghe câu bằng giọng đọc của trình duyệt, chọn nghĩa tiếng Việt, xem câu sai và luyện lại riêng các câu sai; không nhầm với chấm phát âm.
 - [x] Thẻ ghi nhớ: lật thẻ, lọc từ chưa nhớ, xáo trộn, đặt lại tiến độ và lưu cục bộ.
-- [x] Luyện nói bằng nhận diện giọng nói có sẵn của trình duyệt; đối chiếu văn bản theo từng từ. Khi có backend riêng, nút ghi âm dùng Pronunciada để trả xác suất tổng câu/từng từ/từng âm vị.
+- [x] Luyện nói có chế độ dự phòng bằng nhận diện giọng nói của trình duyệt và đối chiếu văn bản (không chấm âm thanh). Khi cấu hình backend riêng, Pronunciada trả xác suất câu/từ/âm vị; giao diện có thể phát lại toàn bộ bản ghi và từng đoạn từ theo mốc thời gian engine trả về.
 - [x] Bài ôn tập từ vựng; tiến độ bài học, thời gian học và chuỗi ngày học được lưu cục bộ trên thiết bị.
 - [x] Sao lưu tiến độ bằng tệp JSON và gộp tiến độ từ thiết bị khác; không cần tài khoản hoặc dịch vụ đồng bộ đám mây.
 - [x] Service worker ưu tiên tải HTML/CSS/JavaScript mới từ mạng và cập nhật cache; khi mất mạng hoặc máy chủ tạm lỗi, dùng bản cache gần nhất. API không được đưa vào cache.
@@ -46,7 +51,11 @@ Website học tiếng Anh độc lập cho người Việt mới bắt đầu (A
 - Dữ liệu tiến độ đang lưu trong trình duyệt hiện tại, chưa có tài khoản hoặc đồng bộ đa thiết bị.
 - Cần HTTPS và quyền micro để dùng chức năng nhận diện giọng nói; hỗ trợ tùy trình duyệt.
 
-## Giấy phép và ghi công\n\nXem [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) và [backend/PRONUNCIATION.md](backend/PRONUNCIATION.md) trước khi đóng gói/phân phối backend.\n\n## Chạy backend cục bộ
+## Giấy phép và ghi công
+
+Xem [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) và [backend/PRONUNCIATION.md](backend/PRONUNCIATION.md) trước khi đóng gói/phân phối backend.
+
+## Chạy backend cục bộ
 ```bash
 cd backend
 pip install -r requirements.txt

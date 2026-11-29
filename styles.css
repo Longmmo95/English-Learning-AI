@@ -100,3 +100,10 @@ footer{color:#9295ad}
 .listening-choice.is-correct{border-color:#209b7b;background:#eaf8f2;color:#176b58}
 .listening-choice.is-wrong{border-color:#d47777;background:#fff0f0;color:#913939}
 @media(min-width:700px){.listening-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Pronunciation playback: keep the original recording local and replay aligned word segments. */
+.pronunciation-audio{display:block;width:100%;max-width:560px;margin:10px 0}
+.pronunciation-word{background:linear-gradient(120deg,#fffaf2,#fff)}
+.pronunciation-word small{line-height:1.55;overflow-wrap:anywhere}
+.pronunciation-segment{justify-self:start;min-height:40px;font-size:12px}
+@media(max-width:620px){.pronunciation-segment{width:100%;margin:5px 0}}
