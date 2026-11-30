@@ -51,11 +51,11 @@ jobs:
           assert 'data-view="listening"' in html
           assert 'manifest.webmanifest' in html and 'icon.svg' in html
           assert 'serviceWorker.register("./sw.js")' in app
+          sw = Path("sw.js").read_text(encoding="utf-8")
           assert "audio-recording.js" in html and html.index("audio-recording.js") < html.index("app.js")
           assert "./audio-recording.js" in sw
           assert "selectSupportedMimeType" in app and "extensionForMimeType" in app
           assert '"audio/mp4"' in audio and "extensionForMimeType" in audio
-          sw = Path("sw.js").read_text(encoding="utf-8")
           assert "CACHE_NAME" in sw and 'url.pathname.includes("/api/")' in sw
           assert 'english-learning-ai-shell-v2' in sw
           assert 'fetch(request, { cache: "no-cache" })' in sw
