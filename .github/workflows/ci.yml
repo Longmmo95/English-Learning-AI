@@ -123,6 +123,7 @@ jobs:
           assert 'questions=[...wrongQuestions]' in app
           assert "confirm_public_publish" in pages
           assert "manifest.webmanifest" in pages and "sw.js" in pages
+          assert "audio-recording.js" in pages and "cp index.html styles.css app.js audio-recording.js" in pages
           print("Frontend integration checks passed.")
           PY
 

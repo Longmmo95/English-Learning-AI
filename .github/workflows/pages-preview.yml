@@ -32,7 +32,7 @@ jobs:
       - name: Prepare complete static frontend
         run: |
           mkdir -p _site
-          cp index.html styles.css app.js flashcards.css flashcards.js manifest.webmanifest icon.svg sw.js _site/
+          cp index.html styles.css app.js audio-recording.js flashcards.css flashcards.js manifest.webmanifest icon.svg sw.js _site/
           touch _site/.nojekyll
 
       - name: Verify static bundle and offline assets
@@ -42,7 +42,7 @@ jobs:
 
           site = Path("_site")
           required = (
-              "index.html", "styles.css", "app.js", "flashcards.css",
+              "index.html", "styles.css", "app.js", "audio-recording.js", "flashcards.css",
               "flashcards.js", "manifest.webmanifest", "icon.svg", "sw.js",
           )
           missing = [name for name in required if not (site / name).is_file()]
@@ -50,7 +50,7 @@ jobs:
               raise SystemExit(f"Missing static assets: {missing}")
 
           html = (site / "index.html").read_text(encoding="utf-8")
-          for asset in ("styles.css", "flashcards.css", "app.js", "flashcards.js",
+          for asset in ("styles.css", "flashcards.css", "app.js", "audio-recording.js", "flashcards.js",
                         "manifest.webmanifest", "icon.svg"):
               if asset not in html:
                   raise SystemExit(f"index.html does not reference {asset}")
