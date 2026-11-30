@@ -271,7 +271,7 @@ function speaking(){
  async function submitRecording(blob){
   const base=apiBase();
   if(!base){status.textContent="Bạn chưa nhập địa chỉ backend. Hãy nhập URL HTTPS của máy chủ Pronunciada rồi lưu.";return}
-  clearRecordingPlayback();result.classList.add("hidden");result.replaceChildren();const form=new FormData();const mime=(blob.type||"").toLowerCase();const extension=mime.includes("ogg")?"ogg":mime.includes("wav")?"wav":mime.includes("mp4")?"m4a":"webm";form.append("file",blob,"practice."+extension);form.append("expected_text",current().text);
+  const extension=window.ELAAudioRecording.extensionForMimeType(blob.type);if(!extension){status.textContent="Định dạng ghi âm "+(blob.type||"không xác định")+" chưa được backend hỗ trợ. Hãy cập nhật trình duyệt.";return}clearRecordingPlayback();result.classList.add("hidden");result.replaceChildren();const form=new FormData();form.append("file",blob,"practice."+extension);form.append("expected_text",current().text);
   status.textContent="Đang tải bản ghi và chấm từng từ/âm vị. Lần đầu máy chủ có thể cần tải mô hình INT8 nên sẽ mất thời gian.";
   recordButton.disabled=true;
   try{
@@ -348,18 +348,18 @@ function speaking(){
  };
  recordButton.onclick=async()=>{
   if(recording){clearTimeout(recordingTimeout);recordingTimeout=null;recorder.stop();recording=false;recordButton.textContent="🎙 Ghi âm và chấm AI theo từ";recordButton.classList.remove("recording");return}
-  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){status.textContent="Trình duyệt này chưa hỗ trợ ghi âm. Hãy dùng Chrome hoặc Edge trên HTTPS.";return}
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){status.textContent="Trình duyệt này chưa hỗ trợ ghi âm. Hãy dùng Safari, Chrome hoặc Edge phiên bản mới trên HTTPS.";return}
   try{
    stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];
-   const mime=["audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"].find(type=>MediaRecorder.isTypeSupported(type));
+   const mime=window.ELAAudioRecording.selectSupportedMimeType(MediaRecorder);
    recorder=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);
    recorder.ondataavailable=event=>{if(event.data.size)chunks.push(event.data)};
-   recorder.onerror=()=>{status.textContent="Ghi âm gặp lỗi. Hãy kiểm tra micro và thử lại."};
+   recorder.onerror=()=>{clearTimeout(recordingTimeout);recordingTimeout=null;recording=false;discardRecording=true;if(stream)stream.getTracks().forEach(track=>track.stop());stream=null;chunks=[];recordButton.textContent="🎙 Ghi âm và chấm AI theo từ";recordButton.classList.remove("recording");status.textContent="Ghi âm gặp lỗi. Hãy kiểm tra quyền micro và thử lại."};
    recorder.onstop=async()=>{
     clearTimeout(recordingTimeout);recordingTimeout=null;
     if(stream)stream.getTracks().forEach(track=>track.stop());stream=null;
     if(discardRecording){discardRecording=false;chunks=[];return}
-    const blob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});
+    const recordedMime=(recorder.mimeType||chunks.find(chunk=>chunk.type)?.type||"").toLowerCase();if(!recordedMime){chunks=[];status.textContent="Trình duyệt không cung cấp định dạng âm thanh. Hãy cập nhật Safari hoặc thử trình duyệt khác.";return}const blob=new Blob(chunks,{type:recordedMime});
     if(blob.size>12*1024*1024){status.textContent="Bản ghi vượt quá 12 MB. Hãy đọc câu ngắn hơn.";return}
     if(blob.size<1000){status.textContent="Bản ghi quá ngắn. Hãy thử ghi âm lại.";return}
     await submitRecording(blob);

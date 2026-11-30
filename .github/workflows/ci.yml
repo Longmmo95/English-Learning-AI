@@ -31,24 +31,30 @@ jobs:
           package-manager-cache: false
       - name: Check JavaScript syntax
         run: |
+          node --check audio-recording.js
           node --check app.js
           node --check flashcards.js
-          node --test tests/service-worker.test.cjs
+          node --test tests/*.test.cjs
       - name: Check frontend integration
         run: |
           python - <<'PY'
           from pathlib import Path
           readme = Path("README.md").read_text(encoding="utf-8")
           assert "`feature/pronunciada-integration`" in readme
-          assert "GitHub Actions #181" in readme
+          assert "Latest feature CI #" in readme
           assert "PR #1" in readme
           html = Path("index.html").read_text(encoding="utf-8")
           app = Path("app.js").read_text(encoding="utf-8")
           cards = Path("flashcards.js").read_text(encoding="utf-8")
+          audio = Path("audio-recording.js").read_text(encoding="utf-8")
           assert 'data-view="flashcards"' in html
           assert 'data-view="listening"' in html
           assert 'manifest.webmanifest' in html and 'icon.svg' in html
           assert 'serviceWorker.register("./sw.js")' in app
+          assert "audio-recording.js" in html and html.index("audio-recording.js") < html.index("app.js")
+          assert "./audio-recording.js" in sw
+          assert "selectSupportedMimeType" in app and "extensionForMimeType" in app
+          assert '"audio/mp4"' in audio and "extensionForMimeType" in audio
           sw = Path("sw.js").read_text(encoding="utf-8")
           assert "CACHE_NAME" in sw and 'url.pathname.includes("/api/")' in sw
           assert 'english-learning-ai-shell-v2' in sw
