@@ -441,6 +441,33 @@ def test_precise_pronunciation_endpoint_returns_word_level_contract(monkeypatch)
     assert response.json() == expected
 
 
+def test_precise_pronunciation_endpoint_accepts_m4a_upload(monkeypatch):
+    import app.main as main_module
+    from app.pronunciation import ALLOWED_SUFFIXES
+
+    assert ".m4a" in ALLOWED_SUFFIXES
+    received = {}
+
+    def accept_m4a(audio, filename, text):
+        received.update(audio=audio, filename=filename, text=text)
+        return {"accepted": True}
+
+    monkeypatch.setattr(main_module, "analyze_pronunciada_recording", accept_m4a)
+    response = client.post(
+        "/api/v1/pronunciation/analyze-precise",
+        files={"file": ("practice.m4a", b"m4a-audio", "audio/mp4")},
+        data={"expected_text": "Good morning"},
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {"accepted": True}
+    assert received == {
+        "audio": b"m4a-audio",
+        "filename": "practice.m4a",
+        "text": "Good morning",
+    }
+
+
 def test_precise_pronunciation_endpoint_reports_missing_engine(monkeypatch):
     import app.main as main_module
     from app.pronunciation import PronunciationEngineUnavailable
