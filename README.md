@@ -12,7 +12,7 @@ Website học tiếng Anh độc lập cho người Việt mới bắt đầu (A
 - URL GitHub Pages ở trên là địa chỉ công khai, không phải bản xem riêng tư. GitHub Actions run #27 đã báo triển khai thành công từ nhánh feature ngày 18/11/2026.
 - Để tránh tự động xuất bản thay đổi chưa được anh duyệt, workflow Pages hiện chỉ cho phép chạy thủ công và yêu cầu xác nhận rõ ràng trước khi deploy công khai.
 - Lần cập nhật này không chạy deploy. URL công khai hiện tại giữ nguyên bản đã xuất bản trước đó cho đến khi chủ repository chủ động xác nhận một lần xuất bản mới.
-- Workflow mới đóng gói thêm manifest, icon và service worker; bản Pages cũ có thể chưa có đủ các tệp này.
+- Workflow mới đóng gói manifest, icon, service worker và `audio-recording.js`; bản Pages cũ có thể chưa có đủ các tệp này.
 - GitHub chỉ cho chạy `workflow_dispatch` từ giao diện khi workflow đã có trên nhánh mặc định. CI và Pages workflow hiện nằm trên các nhánh feature, chưa được đưa lên `main`; không tự sao chép workflow hoặc thay đổi nhánh mặc định. Việc xuất bản vẫn cần chủ repository chủ động duyệt.
 
 ## CI baseline đã xác minh — 28/11/2026 (run #181)
@@ -20,6 +20,7 @@ Website học tiếng Anh độc lập cho người Việt mới bắt đầu (A
 - Backend: `42 passed`; Docker `GET /health` trả HTTP 200.
 - Pronunciada 1.1.1 CPU INT8 căn chỉnh 6 từ và trả xác suất riêng từng từ trên âm thanh eSpeak tổng hợp. Đây chỉ là smoke test kỹ thuật, không phải kiểm định độ chính xác trên người học Việt Nam.
 - Latest feature CI #183 trên commit mã `b5140cb2793417b72e0d606406fac7026aa30692`: 5/5 job thành công; backend `42 passed`; Docker health HTTP 200; Pronunciada CPU INT8 trả 6 xác suất từ trên eSpeak tổng hợp. Commit sau đó chỉ cập nhật tài liệu với `[skip ci]`, không thay đổi mã đã kiểm thử.
+- CI #185 ngày 30/11/2026 trên commit `73f69c2460004c4daa1f0854c9360a82490d7455`: cả 5 job thành công; frontend `11/11` Node tests, backend `42 passed`, Docker `GET /health` trả HTTP 200 và Pronunciada CPU INT8 căn chỉnh 6 từ trên âm thanh eSpeak tổng hợp. Đây là kiểm thử kỹ thuật, chưa phải xác minh trên iPhone hoặc giọng người học Việt Nam.
 
 ## Tính năng hiện có
 - [x] Trang tổng quan và lộ trình 12 bài học A1, gồm 114 từ vựng, 60 mẫu câu song ngữ và 12 câu hỏi ngữ pháp: chào hỏi, gia đình, công việc hằng ngày, đồ ăn & thức uống, mua sắm, địa điểm & chỉ đường, số đếm & thời gian, nhà cửa, phương tiện, thời tiết & quần áo, sở thích và sức khỏe.
@@ -27,6 +28,7 @@ Website học tiếng Anh độc lập cho người Việt mới bắt đầu (A
 - [x] Luyện nghe hiểu A1: nghe câu bằng giọng đọc của trình duyệt, chọn nghĩa tiếng Việt, xem câu sai và luyện lại riêng các câu sai; không nhầm với chấm phát âm.
 - [x] Thẻ ghi nhớ: lật thẻ, lọc từ chưa nhớ, xáo trộn, đặt lại tiến độ và lưu cục bộ.
 - [x] Luyện nói có chế độ dự phòng bằng nhận diện giọng nói của trình duyệt và đối chiếu văn bản (không chấm âm thanh). Khi cấu hình backend riêng, Pronunciada trả xác suất câu/từ/âm vị; giao diện có thể phát lại toàn bộ bản ghi và từng đoạn từ theo mốc thời gian engine trả về.
+- [x] Bộ ghi âm chọn MIME theo khả năng trình duyệt (ưu tiên WebM/Opus, hỗ trợ MP4/M4A cho Safari và OGG), ánh xạ đúng phần mở rộng backend và từ chối MIME không nhận diện; 6 Node unit tests bao phủ lựa chọn định dạng. Chưa kiểm thử trên iPhone thật.
 - [x] Bài ôn tập từ vựng; tiến độ bài học, thời gian học và chuỗi ngày học được lưu cục bộ trên thiết bị.
 - [x] Sao lưu tiến độ bằng tệp JSON và gộp tiến độ từ thiết bị khác; không cần tài khoản hoặc dịch vụ đồng bộ đám mây.
 - [x] Service worker ưu tiên tải HTML/CSS/JavaScript mới từ mạng và cập nhật cache; khi mất mạng hoặc máy chủ tạm lỗi, dùng bản cache gần nhất. API không được đưa vào cache.
@@ -50,7 +52,7 @@ Website học tiếng Anh độc lập cho người Việt mới bắt đầu (A
 - CI kiểm tra cú pháp/tích hợp frontend, API tests, cấu hình Gradio và build/smoke-test Docker. Test backend cài thêm `httpx2` trong `requirements-dev.txt` để tránh đường tương thích cũ của Starlette TestClient.
 - Rate limit trong bộ nhớ chỉ bảo vệ từng tiến trình; triển khai nhiều worker/instance cần thêm giới hạn dùng chung tại reverse proxy/API gateway. CORS không thay thế xác thực.
 - Dữ liệu tiến độ đang lưu trong trình duyệt hiện tại, chưa có tài khoản hoặc đồng bộ đa thiết bị.
-- Cần HTTPS và quyền micro để dùng chức năng nhận diện giọng nói; hỗ trợ tùy trình duyệt.
+- Cần HTTPS và quyền micro để dùng chức năng nhận diện giọng nói. Bộ ghi âm có nhánh MP4/M4A cho trình duyệt hỗ trợ; kiểm thử đơn vị mô phỏng trình duyệt Safari, nhưng kiểm thử end-to-end trên iPhone thật vẫn còn.
 
 ## Giấy phép và ghi công
 

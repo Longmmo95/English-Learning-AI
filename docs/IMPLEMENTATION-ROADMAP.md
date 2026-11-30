@@ -1,6 +1,6 @@
 # English Learning AI — Implementation Roadmap
 
-Updated: 2026-11-29
+Updated: 2026-11-30
 
 ## Safety boundary
 
@@ -20,6 +20,9 @@ Repository state at start:
 - Existing backend: FastAPI lesson endpoints and optional OpenPronounce 0.4.0 pronunciation adapter.
 - Latest feature CI #183 on code commit `b5140cb2793417b72e0d606406fac7026aa30692`: all five jobs succeeded; backend `42 passed`, Docker health returned HTTP 200, and Pronunciada CPU INT8 smoke inference aligned six words and returned six word probabilities on synthetic eSpeak audio.
 - Earlier baseline CI #181 on `16e981a1392e703a574962bb3e6e6ae921a64683` also passed all five jobs. The later `60e1a9d` and documentation-only update commits use `[skip ci]` and do not change tested code.
+- CI #185 on `73f69c2460004c4daa1f0854c9360a82490d7455` passed all five jobs: frontend 11/11 Node tests, backend 42 passed, Docker health HTTP 200, and Pronunciada CPU INT8 inference aligned six words on synthetic eSpeak audio.
+- Browser recording now selects a supported MIME type (WebM/Opus, MP4/M4A, OGG), maps it to a backend-supported filename extension, and rejects unknown formats. Six Node unit tests cover Safari-like MP4 selection and extension mapping; actual iPhone Safari E2E remains outstanding.
+- The manual Pages workflow now copies and verifies `audio-recording.js`; this change does not run or authorize a public deployment.
 - The smoke test verifies that the model loads and runs, not that it scores Vietnamese learner speech accurately. The API adapter is connected on this feature branch, but public backend deployment and real learner-accent validation remain outstanding.
 - PR #1 remains open/draft and still targets `feature/interactive-flashcards` at `b8e14d607335da8c3e46a8e7b2db88c8a9ec171f`. The active work branch `feature/pronunciada-integration` contains additional commits relative to the PR head; see [GitHub Compare](https://github.com/Longmmo95/English-Learning-AI/compare/feature/interactive-flashcards...feature/pronunciada-integration). Do not rebase, retarget or merge automatically.
 
@@ -43,6 +46,7 @@ Repository state at start:
 - Explain that probabilities are estimates, not exam grades.
 - Add repeat-practice flow for low-confidence words and accessible controls.
 - Test desktop/mobile layouts and microphone permission/error states.
+- Keep browser MediaRecorder MIME selection and upload extension aligned across WebM/Opus, MP4/M4A and OGG; unit tests pass, but confirm real microphone capture and upload on Safari iPhone.
 
 Implemented on 2026-11-29: the UI labels outputs as model probabilities, shows valid word/phoneme timestamps, and replays each word's segment from the original local recording. No per-word threshold is presented as a pass/fail grade; learner-specific thresholds remain deferred until real Vietnamese-accent recordings are evaluated.
 
