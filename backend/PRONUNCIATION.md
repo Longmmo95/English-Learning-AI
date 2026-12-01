@@ -1,4 +1,4 @@
-# Bật máy chấm phát âm AI (OpenPronounce)
+# Hướng dẫn máy chấm phát âm AI (OpenPronounce và Pronunciada)
 
 GitHub Pages chỉ chạy giao diện tĩnh. Máy chấm âm thanh phải chạy trên backend Python riêng có HTTPS.
 
@@ -32,14 +32,19 @@ GitHub Pages chỉ chạy giao diện tĩnh. Máy chấm âm thanh phải chạy
 
 ## API
 
-- GET /api/v1/pronunciation/status
-- POST /api/v1/pronunciation/analyze với multipart fields file và expected_text.
+- GET /api/v1/pronunciation/precise-status: kiểm tra package Pronunciada có cài hay không; không tải model weights và không chứng minh inference đã sẵn sàng.
+- POST /api/v1/pronunciation/analyze-precise: endpoint hiện được giao diện dùng để nhận xác suất câu, từng từ, từng âm vị và timestamp từ inference thật.
+- GET /api/v1/pronunciation/status và POST /api/v1/pronunciation/analyze: adapter OpenPronounce 0.4.0 cũ, chỉ có điểm tổng câu cùng phản hồi lỗi theo từ/âm vị.
 
 Gradio Space trong `huggingface-space/` là bản demo độc lập, không phải FastAPI endpoint mà website gọi trực tiếp. Không nhập URL của Space Gradio vào ô backend của website; muốn nối cần có proxy FastAPI riêng và kiểm thử bảo mật/CORS.
 
 ## Kết nối giao diện
 
 Trong trang Luyện nói, nhập URL HTTPS của backend và lưu. Sau đó ghi âm câu mẫu rồi gửi lên API. Trình duyệt yêu cầu HTTPS để dùng micro. API nhận `.wav`, `.mp3`, `.m4a`, `.webm`, `.ogg` và `.flac`; định dạng khác bị từ chối. Giới hạn tải lên 12 MB và tối đa 30 giây mỗi bản ghi.
+
+
+
+Trong giao diện, URL backend công khai phải dùng HTTPS. HTTP chỉ được chấp nhận cho loopback (`localhost`, `127.0.0.1`, `[::1]`) khi phát triển cục bộ. URL chứa username/password, query hoặc fragment bị từ chối; không nhúng token vào URL.
 
 ## Riêng tư và chi phí
 
@@ -50,9 +55,9 @@ Bản ghi âm được gửi đến backend do bạn tự quản lý; endpoint x
 OpenPronounce công bố giới hạn nhận diện và khả năng báo nhầm; không nên xem điểm số là kết luận tuyệt đối. Chỉ chấm câu tiếng Anh ngắn (tối đa 30 giây), thu âm rõ, nói tự nhiên, không có tiếng ồn nền lớn.
 
 
-## Phương án chấm điểm từng từ đang đánh giá (chưa tích hợp)
+## Pronunciada 1.1.1 — engine chấm từng từ đã tích hợp trên feature branch
 
-Ứng viên đang được đánh giá là **Pronunciada 1.1.1**, phát hành trên PyPI ngày 26/11/2026. Tài liệu upstream công bố API Python:
+**Pronunciada 1.1.1** đã được tích hợp vào adapter FastAPI riêng trên nhánh `feature/pronunciada-integration`. Bản phát hành PyPI ngày 26/11/2026 công bố API Python:
 
     from pronunciada import Scorer
     scorer = Scorer("en", precision="int8")
@@ -64,13 +69,13 @@ result.prob là xác suất tổng câu; result.words[].prob là xác suất hi�
 
 Workflow có job riêng pronunciada-cpu-smoke: cài chính xác pronunciada==1.1.1, tạo một câu tiếng Anh mẫu bằng eSpeak NG, tải model INT8 và chạy suy luận CPU thật qua scripts/pronunciada_smoke.py. Job xác nhận kết quả có xác suất câu và xác suất hợp lệ cho từng từ. Không dùng điểm giả hoặc mock model trong job này.
 
-Đây chỉ là smoke test bằng giọng tổng hợp để xác minh package, model weights và đường suy luận. Nó **không** thay thế đánh giá độ chính xác trên giọng người học Việt Nam, không hiệu chuẩn ngưỡng đạt/trượt và không tự bật điểm từng từ trên website. Endpoint hiện tại vẫn dùng OpenPronounce 0.4.0, chỉ có điểm tổng câu; word_level_scores=false tiếp tục được giữ cho đến khi adapter mới được tích hợp và kiểm chứng với dữ liệu người học có quyền sử dụng.
+Đây chỉ là smoke test bằng giọng tổng hợp để xác minh package, model weights và đường suy luận. Nó **không** thay thế đánh giá độ chính xác trên giọng người học Việt Nam và không hiệu chuẩn ngưỡng đạt/trượt. Trên feature branch, giao diện gọi endpoint Pronunciada /api/v1/pronunciation/analyze-precise; endpoint OpenPronounce /api/v1/pronunciation/analyze vẫn được giữ riêng để tương thích và chỉ trả điểm tổng câu. Giao diện chỉ hiển thị xác suất từng từ khi response thực có engine=Pronunciada 1.1.1, word_level_scores=true và từng xác suất hợp lệ.
 
 ### Giấy phép và điều kiện trước khi tích hợp
 
 PyPI công bố SPDX expression của package là Apache-2.0 AND CC-BY-SA-4.0 AND BSD-2-Clause AND MIT. Model ZIPA tải riêng theo CC BY 4.0. Cần giữ NOTICE, ghi công model và kiểm tra giấy phép từng dữ liệu/từ điển trước khi phân phối. Không được mô tả toàn bộ package là Apache-2.0 thuần.
 
-Trước khi đưa vào API/UI cần: smoke test CI thành công; kiểm tra cảnh báo audio im lặng/cắt/clipping/noise; thử trên giọng người học Việt Nam với sự đồng ý và giấy phép phù hợp; đo RAM/latency CPU trên máy chủ mục tiêu; kiểm tra output alignment và timestamps; thêm attribution/NOTICE. Chưa đạt các bước này thì không trả điểm riêng từng từ cho người học.
+Trước khi mở cho người học rộng rãi hoặc triển khai công khai cần: thử trên bản ghi người học Việt Nam có sự đồng ý và giấy phép phù hợp; đánh giá audio im lặng/cắt/clipping/noise; đo RAM/latency CPU trên máy chủ mục tiêu; rà soát alignment/timestamp; hoàn tất attribution/NOTICE. Tích hợp API và smoke test không đồng nghĩa đã chứng minh độ chính xác với giọng Việt Nam.
 
 ## Chạy bằng Docker
 

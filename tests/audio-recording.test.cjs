@@ -38,3 +38,35 @@ test("does not mislabel unknown browser audio formats as WebM", () => {
   assert.equal(extensionForMimeType("audio/3gpp"), null);
   assert.equal(extensionForMimeType(""), null);
 });
+
+test("normalizes HTTPS backend URLs and removes trailing slashes", () => {
+  const { normalizeApiBase } = require("../audio-recording.js");
+  assert.equal(normalizeApiBase("  https://api.example.com/v1/  "), "https://api.example.com/v1");
+});
+
+test("allows HTTP only for explicit loopback development hosts", () => {
+  const { normalizeApiBase } = require("../audio-recording.js");
+  assert.equal(normalizeApiBase("http://localhost:8000/"), "http://localhost:8000");
+  assert.equal(normalizeApiBase("http://127.0.0.1:8000/api/"), "http://127.0.0.1:8000/api");
+  assert.equal(normalizeApiBase("http://[::1]:8000"), "http://[::1]:8000");
+});
+
+test("rejects insecure remote URLs and unsupported protocols even on localhost", () => {
+  const { normalizeApiBase } = require("../audio-recording.js");
+  assert.equal(normalizeApiBase("http://api.example.com"), null);
+  assert.equal(normalizeApiBase("ftp://localhost:8000"), null);
+  assert.equal(normalizeApiBase("file:///tmp/api"), null);
+});
+
+test("rejects backend URLs containing credentials, query strings or fragments", () => {
+  const { normalizeApiBase } = require("../audio-recording.js");
+  assert.equal(normalizeApiBase("https://user:pass@api.example.com"), null);
+  assert.equal(normalizeApiBase("https://api.example.com?token=secret"), null);
+  assert.equal(normalizeApiBase("https://api.example.com/#admin"), null);
+});
+
+test("rejects empty and malformed backend URLs", () => {
+  const { normalizeApiBase } = require("../audio-recording.js");
+  assert.equal(normalizeApiBase(""), null);
+  assert.equal(normalizeApiBase("not-a-url"), null);
+});

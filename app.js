@@ -192,7 +192,7 @@ function speaking(){
   recordingPlaybackUrl=null;
  }
  function renderTarget(){clearRecordingPlayback();const p=current();target.innerHTML="<b>"+safe(p.text)+"</b><small>"+safe(p.meaning)+" · "+safe(p.lesson)+"</small>";result.classList.add("hidden")}
- function apiBase(){return (localStorage.getItem(apiKey)||"").replace(/\/+$/,"")}
+ function apiBase(){return window.ELAAudioRecording?.normalizeApiBase?.(localStorage.getItem(apiKey)||"")||""}
  function renderAnalysis(data, blob){
   if(data?.engine!=="Pronunciada 1.1.1"||data.word_level_scores!==true||!Array.isArray(data.words)||!data.words.length){
    throw new Error("Backend chưa trả kết quả Pronunciada có xác suất riêng từng từ; không hiển thị điểm.");
@@ -332,10 +332,10 @@ function speaking(){
  $("#save-pronunciation-api").onclick=async()=>{
   const value=apiInput.value.trim();
   if(!value){localStorage.removeItem(apiKey);status.textContent="Đã xóa địa chỉ backend.";return}
+  const normalized=window.ELAAudioRecording?.normalizeApiBase?.(value);
+  if(!normalized){status.textContent="URL backend không hợp lệ. Dùng HTTPS cho máy chủ công khai; HTTP chỉ được phép trên localhost, 127.0.0.1 hoặc [::1]. Không nhập tài khoản, mật khẩu, query hay fragment.";return}
   try{
-   const url=new URL(value);
-   if(url.protocol!=="https:"&&url.hostname!=="localhost"&&url.hostname!=="127.0.0.1"){status.textContent="Vui lòng dùng HTTPS cho máy chủ công khai; HTTP chỉ được phép trên localhost.";return}
-   localStorage.setItem(apiKey,url.origin+url.pathname.replace(/\/+$/,""));
+   localStorage.setItem(apiKey,normalized);
    status.textContent="Đã lưu địa chỉ. Đang kiểm tra trạng thái engine…";
    const response=await fetch(apiBase()+"/api/v1/pronunciation/precise-status");
    const state=await response.json();

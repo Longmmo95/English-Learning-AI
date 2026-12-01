@@ -15,12 +15,11 @@ Website học tiếng Anh độc lập cho người Việt mới bắt đầu (A
 - Workflow mới đóng gói manifest, icon, service worker và `audio-recording.js`; bản Pages cũ có thể chưa có đủ các tệp này.
 - GitHub chỉ cho chạy `workflow_dispatch` từ giao diện khi workflow đã có trên nhánh mặc định. CI và Pages workflow hiện nằm trên các nhánh feature, chưa được đưa lên `main`; không tự sao chép workflow hoặc thay đổi nhánh mặc định. Việc xuất bản vẫn cần chủ repository chủ động duyệt.
 
-## CI baseline đã xác minh — 28/11/2026 (run #181)
-- GitHub Actions #181 trên commit `16e981a1392e703a574962bb3e6e6ae921a64683`: cả 5 job đều thành công (frontend, backend, Hugging Face adapter, Docker build/health và Pronunciada CPU smoke test).
-- Backend: `42 passed`; Docker `GET /health` trả HTTP 200.
-- Pronunciada 1.1.1 CPU INT8 căn chỉnh 6 từ và trả xác suất riêng từng từ trên âm thanh eSpeak tổng hợp. Đây chỉ là smoke test kỹ thuật, không phải kiểm định độ chính xác trên người học Việt Nam.
-- Latest feature CI #183 trên commit mã `b5140cb2793417b72e0d606406fac7026aa30692`: 5/5 job thành công; backend `42 passed`; Docker health HTTP 200; Pronunciada CPU INT8 trả 6 xác suất từ trên eSpeak tổng hợp. Commit sau đó chỉ cập nhật tài liệu với `[skip ci]`, không thay đổi mã đã kiểm thử.
-- CI #185 ngày 30/11/2026 trên commit `73f69c2460004c4daa1f0854c9360a82490d7455`: cả 5 job thành công; frontend `11/11` Node tests, backend `42 passed`, Docker `GET /health` trả HTTP 200 và Pronunciada CPU INT8 căn chỉnh 6 từ trên âm thanh eSpeak tổng hợp. Đây là kiểm thử kỹ thuật, chưa phải xác minh trên iPhone hoặc giọng người học Việt Nam.
+## CI gần nhất đã xác minh trước đợt hardening URL — 30/11/2026 (run #187)
+- Feature branch tại thời điểm kiểm tra: `feature/pronunciada-integration`, commit mã `4e0405c5ae534ef5a9285fd61ac2e2c87d543ae5`.
+- Latest feature CI #187: cả 5 job thành công; frontend `11/11` Node tests, backend `43 passed`, Hugging Face adapter đạt, Docker build/health đạt với `GET /health` HTTP 200.
+- Pronunciada 1.1.1 CPU INT8 tải model và căn chỉnh 6 từ, trả đủ 6 xác suất từ trên âm thanh eSpeak tổng hợp. Đây là smoke test kỹ thuật, không phải kiểm định độ chính xác trên người học Việt Nam.
+- Các thay đổi xác thực URL backend trong commit kế tiếp sẽ được kiểm tra lại bằng CI mới; chưa có kiểm thử end-to-end trên iPhone thật.
 
 ## Tính năng hiện có
 - [x] Trang tổng quan và lộ trình 12 bài học A1, gồm 114 từ vựng, 60 mẫu câu song ngữ và 12 câu hỏi ngữ pháp: chào hỏi, gia đình, công việc hằng ngày, đồ ăn & thức uống, mua sắm, địa điểm & chỉ đường, số đếm & thời gian, nhà cửa, phương tiện, thời tiết & quần áo, sở thích và sức khỏe.
@@ -28,6 +27,7 @@ Website học tiếng Anh độc lập cho người Việt mới bắt đầu (A
 - [x] Luyện nghe hiểu A1: nghe câu bằng giọng đọc của trình duyệt, chọn nghĩa tiếng Việt, xem câu sai và luyện lại riêng các câu sai; không nhầm với chấm phát âm.
 - [x] Thẻ ghi nhớ: lật thẻ, lọc từ chưa nhớ, xáo trộn, đặt lại tiến độ và lưu cục bộ.
 - [x] Luyện nói có chế độ dự phòng bằng nhận diện giọng nói của trình duyệt và đối chiếu văn bản (không chấm âm thanh). Khi cấu hình backend riêng, Pronunciada trả xác suất câu/từ/âm vị; giao diện có thể phát lại toàn bộ bản ghi và từng đoạn từ theo mốc thời gian engine trả về.
+- [x] URL backend chỉ chấp nhận HTTPS công khai hoặc HTTP trên loopback (`localhost`, `127.0.0.1`, `[::1]`); từ chối giao thức khác, thông tin đăng nhập, query và fragment.
 - [x] Bộ ghi âm chọn MIME theo khả năng trình duyệt (ưu tiên WebM/Opus, hỗ trợ MP4/M4A cho Safari và OGG), ánh xạ đúng phần mở rộng backend và từ chối MIME không nhận diện; 6 Node unit tests bao phủ lựa chọn định dạng. Chưa kiểm thử trên iPhone thật.
 - [x] Bài ôn tập từ vựng; tiến độ bài học, thời gian học và chuỗi ngày học được lưu cục bộ trên thiết bị.
 - [x] Sao lưu tiến độ bằng tệp JSON và gộp tiến độ từ thiết bị khác; không cần tài khoản hoặc dịch vụ đồng bộ đám mây.

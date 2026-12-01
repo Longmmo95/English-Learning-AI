@@ -33,7 +33,25 @@
     return null;
   }
 
-  const api = Object.freeze({ selectSupportedMimeType, extensionForMimeType });
+  function normalizeApiBase(value) {
+    let url;
+    try {
+      url = new URL(String(value || "").trim());
+    } catch (_) {
+      return null;
+    }
+
+    const loopbackHosts = ["localhost", "127.0.0.1", "[::1]"];
+    const secureRemote = url.protocol === "https:";
+    const localHttp = url.protocol === "http:" && loopbackHosts.includes(url.hostname);
+    if ((!secureRemote && !localHttp) || url.username || url.password || url.search || url.hash) {
+      return null;
+    }
+
+    return url.origin + url.pathname.replace(/\/+$/, "");
+  }
+
+  const api = Object.freeze({ selectSupportedMimeType, extensionForMimeType, normalizeApiBase });
   if (root) root.ELAAudioRecording = api;
   if (typeof module === "object" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : null);
