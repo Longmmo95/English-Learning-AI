@@ -220,19 +220,20 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: "3.11"
-      - name: Install eSpeak NG
+      - name: Install audio and API test dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y espeak-ng
-      - name: Install pinned Pronunciada release
-        run: |
+          sudo apt-get install --no-install-recommends -y ffmpeg espeak-ng
           python -m pip install --upgrade pip
+          python -m pip install -r backend/requirements-dev.txt
           python -m pip install "pronunciada==1.1.1"
-      - name: Generate a deterministic English audio fixture
+      - name: Generate and encode a deterministic Safari-style M4A fixture
         run: |
           espeak-ng -v en-us -s 145 -w "$RUNNER_TEMP/ela-pronunciada-smoke.wav" "Good morning. My name is Alex."
-      - name: Download INT8 weights and verify real CPU word-level inference
+          ffmpeg -nostdin -v error -y -i "$RUNNER_TEMP/ela-pronunciada-smoke.wav" -c:a aac -b:a 96k "$RUNNER_TEMP/ela-pronunciada-smoke.m4a"
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$RUNNER_TEMP/ela-pronunciada-smoke.m4a"
+      - name: Verify real M4A upload, decoding and CPU word-level inference through FastAPI
         run: |
           python scripts/pronunciada_smoke.py \
-            --audio "$RUNNER_TEMP/ela-pronunciada-smoke.wav" \
+            --audio "$RUNNER_TEMP/ela-pronunciada-smoke.m4a" \
             --text "Good morning. My name is Alex."

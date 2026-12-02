@@ -483,3 +483,28 @@ def test_precise_pronunciation_endpoint_reports_missing_engine(monkeypatch):
     )
     assert response.status_code == 503
     assert "Pronunciada missing" in response.json()["detail"]
+
+
+
+def test_all_a1_lessons_have_complete_bilingual_content():
+    payload = client.get("/api/v1/lessons").json()
+    assert payload["total"] == 12
+
+    for lesson in payload["items"]:
+        assert lesson["level"] == "A1"
+        assert lesson["title"].strip()
+        assert lesson["description"].strip()
+        assert lesson["vocabulary"]
+        assert lesson["phrases"]
+
+        for item in lesson["vocabulary"]:
+            assert isinstance(item.get("word"), str) and item["word"].strip()
+            assert isinstance(item.get("meaning_vi"), str) and item["meaning_vi"].strip()
+
+        for phrase in lesson["phrases"]:
+            assert isinstance(phrase.get("english"), str) and phrase["english"].strip()
+            assert isinstance(phrase.get("vietnamese"), str) and phrase["vietnamese"].strip()
+
+        grammar = lesson["grammar"]
+        assert isinstance(grammar.get("feedback_vi"), str) and grammar["feedback_vi"].strip()
+        assert len(set(grammar["options"])) == len(grammar["options"])

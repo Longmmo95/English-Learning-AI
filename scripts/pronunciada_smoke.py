@@ -1,17 +1,42 @@
 #!/usr/bin/env python3
-"""Run a real CPU inference smoke test for the optional Pronunciada engine.
+"""Exercise the real FastAPI -> ffprobe/ffmpeg -> Pronunciada CPU inference path.
 
-This script deliberately has no mock/fallback path: missing weights, a failed
-inference, or missing per-word probabilities must make the CI job fail.
+The CI fixture is synthetic eSpeak audio. This verifies the upload/decoding/model
+pipeline and word-level response contract; it does not measure learner-accent accuracy.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import math
+import sys
 from pathlib import Path
 
-from pronunciada import Scorer
+REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "backend"))
+
+from fastapi.testclient import TestClient  # noqa: E402
+from app.main import app  # noqa: E402
+
+
+CONTENT_TYPES = {
+    ".m4a": "audio/mp4",
+    ".mp4": "audio/mp4",
+    ".wav": "audio/wav",
+    ".webm": "audio/webm",
+    ".ogg": "audio/ogg",
+    ".mp3": "audio/mpeg",
+    ".flac": "audio/flac",
+}
+
+
+def probability(value: object, label: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise RuntimeError(f"API returned an invalid {label} probability.")
+    number = float(value)
+    if not math.isfinite(number) or not 0.0 <= number <= 1.0:
+        raise RuntimeError(f"API returned an out-of-range {label} probability.")
+    return number
 
 
 def main() -> None:
@@ -20,29 +45,63 @@ def main() -> None:
     parser.add_argument("--text", required=True)
     args = parser.parse_args()
 
-    if not args.audio.is_file():
-        raise SystemExit(f"Audio fixture does not exist: {args.audio}")
+    if not args.audio.is_file() or args.audio.stat().st_size < 1000:
+        raise SystemExit(f"Audio fixture is missing or too small: {args.audio}")
     if not args.text.strip():
         raise SystemExit("Reference text must not be empty.")
 
-    # INT8 keeps the CPU-only smoke test small and avoids requiring a GPU.
-    scorer = Scorer("en", precision="int8")
-    result = scorer.score(str(args.audio), args.text.strip())
+    content_type = CONTENT_TYPES.get(args.audio.suffix.lower())
+    if not content_type:
+        raise SystemExit(f"Unsupported smoke-test audio extension: {args.audio.suffix}")
 
-    sentence_probability = float(result.prob)
-    if not math.isfinite(sentence_probability) or not 0.0 <= sentence_probability <= 1.0:
-        raise RuntimeError("Pronunciada returned an invalid sentence probability.")
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/v1/pronunciation/analyze-precise",
+            files={
+                "file": (
+                    args.audio.name,
+                    args.audio.read_bytes(),
+                    content_type,
+                )
+            },
+            data={"expected_text": args.text.strip()},
+        )
 
-    words = list(result.words)
-    if not words:
-        raise RuntimeError("Pronunciada returned no word-level alignment.")
+    if response.status_code != 200:
+        raise RuntimeError(
+            f"Pronunciation API returned HTTP {response.status_code}: {response.text}"
+        )
 
-    word_probabilities: list[float] = []
+    payload = response.json()
+    if payload.get("engine") != "Pronunciada 1.1.1":
+        raise RuntimeError("API did not return the expected Pronunciada engine.")
+    if payload.get("word_level_scores") is not True:
+        raise RuntimeError("API did not confirm real word-level scores.")
+    if payload.get("phoneme_level_scores") is not True:
+        raise RuntimeError("API did not confirm phoneme-level scores.")
+
+    sentence_probability = probability(payload.get("score_probability"), "sentence")
+    words = payload.get("words")
+    if not isinstance(words, list) or not words:
+        raise RuntimeError("API returned no aligned word-level results.")
+
+    word_probabilities = []
+    phoneme_count = 0
     for index, word in enumerate(words, start=1):
-        probability = float(word.prob)
-        if not math.isfinite(probability) or not 0.0 <= probability <= 1.0:
-            raise RuntimeError(f"Invalid probability for aligned word #{index}.")
-        word_probabilities.append(round(probability, 4))
+        if not isinstance(word, dict) or not isinstance(word.get("text"), str):
+            raise RuntimeError(f"API returned an invalid aligned word #{index}.")
+        word_probabilities.append(round(probability(word.get("probability"), f"word #{index}"), 4))
+        phones = word.get("phones")
+        if not isinstance(phones, list):
+            raise RuntimeError(f"API returned invalid phoneme details for word #{index}.")
+        for phone in phones:
+            if not isinstance(phone, dict) or not isinstance(phone.get("ipa"), str):
+                raise RuntimeError("API returned an invalid phoneme item.")
+            probability(phone.get("probability"), "phoneme")
+            phoneme_count += 1
+
+    if phoneme_count == 0:
+        raise RuntimeError("API returned no phoneme-level probabilities.")
 
     print(
         json.dumps(
@@ -50,11 +109,15 @@ def main() -> None:
                 "engine": "Pronunciada 1.1.1",
                 "device": "CPU",
                 "precision": "int8",
+                "upload_format": args.audio.suffix.lower(),
+                "api_status": response.status_code,
                 "sentence_probability": round(sentence_probability, 4),
                 "aligned_word_count": len(word_probabilities),
                 "word_probabilities": word_probabilities,
+                "phoneme_count": phoneme_count,
+                "api_pipeline_verified": True,
                 "inference_verified": True,
-                "note": "Synthetic eSpeak audio; runtime smoke test only, not learner-accuracy validation.",
+                "note": "Synthetic eSpeak audio; pipeline smoke test only, not learner-accuracy validation.",
             },
             ensure_ascii=False,
         )
