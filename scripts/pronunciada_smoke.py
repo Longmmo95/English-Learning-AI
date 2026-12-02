@@ -108,7 +108,7 @@ def main() -> None:
             {
                 "engine": "Pronunciada 1.1.7",
                 "device": "CPU",
-                "precision": "int8",
+                "precision": "q4",
                 "upload_format": args.audio.suffix.lower(),
                 "api_status": response.status_code,
                 "sentence_probability": round(sentence_probability, 4),

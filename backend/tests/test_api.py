@@ -369,6 +369,26 @@ def test_pronunciada_status_does_not_claim_inference_is_verified(monkeypatch):
     assert payload["score_granularity"] == "sentence"
     assert payload["word_level_scores"] is True
     assert payload["phoneme_level_scores"] is True
+    assert payload["model"].startswith("ZIPA Q4 CPU")
+
+
+def test_pronunciada_scorer_uses_supported_q4_precision(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    from app import pronunciada_engine
+
+    received = {}
+
+    class FakeScorer:
+        def __init__(self, lang, precision, threads):
+            received.update(lang=lang, precision=precision, threads=threads)
+
+    monkeypatch.setitem(sys.modules, "pronunciada", SimpleNamespace(Scorer=FakeScorer))
+    monkeypatch.setattr(pronunciada_engine, "_scorer", None)
+    monkeypatch.setattr(pronunciada_engine, "SCORER_THREADS", 2)
+    scorer = pronunciada_engine._get_scorer()
+    assert isinstance(scorer, FakeScorer)
+    assert received == {"lang": "en", "precision": "q4", "threads": 2}
 
 
 def test_pronunciada_response_contains_valid_sentence_word_and_phone_probabilities():

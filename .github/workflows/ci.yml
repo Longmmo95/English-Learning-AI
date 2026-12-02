@@ -81,7 +81,7 @@ jobs:
           assert 'Nghe lại đoạn từ' in app
           assert 'Độ chính xác ước lượng' not in app
           precise = Path("backend/app/pronunciada_engine.py").read_text(encoding="utf-8")
-          assert 'Scorer("en", precision="int8"' in precise
+          assert 'Scorer("en", precision="q4"' in precise
           assert 'TemporaryDirectory' in precise and 'ffmpeg' in precise
           assert 'build_response' in precise
           assert 'ela-pronunciation-api-url' in app

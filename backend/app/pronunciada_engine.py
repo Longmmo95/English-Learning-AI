@@ -43,7 +43,7 @@ def engine_status() -> dict:
         "score_granularity": "sentence" if installed else "not_available",
         "word_level_scores": installed,
         "phoneme_level_scores": installed,
-        "model": "ZIPA INT8 CPU (downloaded on first inference)" if installed else None,
+        "model": "ZIPA Q4 CPU (~52 MB, downloaded on first inference)" if installed else None,
         "message": (
             "Package detected. This status endpoint does not download model weights or verify "
             "inference; the first real analysis performs that check."
@@ -65,7 +65,7 @@ def _get_scorer():
                         "Pronunciada chưa được cài trên máy chủ."
                     ) from exc
                 try:
-                    _scorer = Scorer("en", precision="int8", threads=SCORER_THREADS)
+                    _scorer = Scorer("en", precision="q4", threads=SCORER_THREADS)
                 except Exception as exc:
                     raise PronunciationEngineUnavailable(
                         "Không thể tải mô hình Pronunciada. Hãy kiểm tra kết nối lần đầu, "
