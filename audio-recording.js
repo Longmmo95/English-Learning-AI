@@ -46,9 +46,24 @@
     const ipa = target ? "/" + target + "/" : "âm mục tiêu";
     const enabled = value => value === true || value === "yes" || value === 1 || value === "true";
     const place = {
+      bilabial: "khép hoặc chạm hai môi",
       labial: "dùng môi",
-      front: "đặt đầu lưỡi gần phía sau răng",
-      post: "đặt lưỡi lùi về phía sau lợi",
+      labiodental: "đặt răng trên nhẹ lên môi dưới",
+      dental: "đưa đầu lưỡi chạm nhẹ hoặc đặt sát răng trên",
+      alveolar: "đưa đầu lưỡi tới vùng lợi ngay sau răng trên",
+      postalveolar: "đưa phần trước lưỡi hơi lùi ra sau vùng lợi",
+      retroflex: "cong đầu lưỡi nhẹ về phía sau",
+      alveolopalatal: "nâng phần trước lưỡi về vùng sau lợi và vòm cứng",
+      palatal: "nâng phần giữa lưỡi gần vòm cứng",
+      "labial-palatal": "kết hợp cử động môi với việc nâng phần trước lưỡi",
+      velar: "nâng phần sau lưỡi lên vùng ngạc mềm",
+      "labial-velar": "kết hợp tròn môi và nâng phần sau lưỡi",
+      uvular: "đưa phần sau lưỡi gần lưỡi gà",
+      pharyngeal: "thu hẹp khoang họng khi tạo âm",
+      epiglottal: "tạo âm sâu ở vùng nắp thanh quản",
+      glottal: "tạo âm tại thanh môn, vùng dây thanh",
+      front: "đưa phần trước lưỡi lên gần vùng răng trên",
+      post: "đưa lưỡi lùi về phía sau lợi",
       dorsal: "dùng phần sau lưỡi",
       laryngeal: "tạo âm ở vùng cổ họng"
     };
@@ -68,12 +83,15 @@
       case "manner": {
         const manner = String(hint.expected || "");
         if (manner === "stop") return "Khép luồng hơi hoàn toàn rồi bật ra khi phát âm " + ipa + ".";
-        if (manner === "continuant") return "Giữ luồng hơi đi liên tục khi phát âm " + ipa + ".";
+        if (manner === "continuant" || manner === "fricative") return "Tạo khe hẹp để luồng hơi đi qua liên tục, tạo tiếng xát khi phát âm " + ipa + ".";
         if (manner === "affricate") return "Bắt đầu bằng chặn ngắn rồi cho hơi xì ra khi phát âm " + ipa + ".";
         if (manner === "nasal") return "Cho hơi đi qua mũi khi phát âm " + ipa + ".";
         if (manner === "oral") return "Cho hơi đi qua miệng khi phát âm " + ipa + ".";
+        if (manner === "approximant") return "Đưa các cơ quan phát âm lại gần nhau nhưng không tạo tiếng xát rõ khi phát âm " + ipa + ".";
         if (manner === "flap") return "Chạm nhanh đầu lưỡi một lần khi phát âm " + ipa + ".";
         if (manner === "trill") return "Rung đầu lưỡi khi phát âm " + ipa + ".";
+        if (manner === "implosive") return "Khép điểm phát âm rồi tạo luồng khí hút vào trong khi phát âm " + ipa + ".";
+        if (manner === "click") return "Tạo tiếng tách bằng cách nhả nhanh điểm chặn của lưỡi khi phát âm " + ipa + ".";
         return "Điều chỉnh cách luồng hơi thoát ra khi phát âm " + ipa + ".";
       }
       default: return "Nghe mẫu và luyện lại âm " + ipa + " chậm, rõ.";
