@@ -80,6 +80,30 @@ def main() -> None:
     if payload.get("phoneme_level_scores") is not True:
         raise RuntimeError("API did not confirm phoneme-level scores.")
 
+    if payload.get("feedback_sensitivity") != "careful":
+        raise RuntimeError("API did not confirm careful sound-feedback sensitivity.")
+    coaching = payload.get("coaching")
+    if not isinstance(coaching, list):
+        raise RuntimeError("API returned an invalid sound-feedback list.")
+    heard_sound_count = 0
+    hint_count = 0
+    for item in coaching:
+        if not isinstance(item, dict):
+            raise RuntimeError("API returned an invalid sound-feedback item.")
+        if item.get("heard") is not None:
+            heard_confidence = probability(item.get("heard_confidence"), "heard-sound confidence")
+            if heard_confidence < 0.8:
+                raise RuntimeError("API exposed a replacement sound below the 0.8 confidence gate.")
+            heard_sound_count += 1
+        hint = item.get("hint")
+        if hint is not None:
+            if not isinstance(hint, dict):
+                raise RuntimeError("API returned an invalid articulatory hint.")
+            hint_confidence = probability(hint.get("confidence"), "hint confidence")
+            if hint_confidence < 0.9:
+                raise RuntimeError("API exposed an articulatory hint below the 0.9 confidence gate.")
+            hint_count += 1
+
     sentence_probability = probability(payload.get("score_probability"), "sentence")
     words = payload.get("words")
     if not isinstance(words, list) or not words:
@@ -115,6 +139,10 @@ def main() -> None:
                 "aligned_word_count": len(word_probabilities),
                 "word_probabilities": word_probabilities,
                 "phoneme_count": phoneme_count,
+                "feedback_sensitivity": payload.get("feedback_sensitivity"),
+                "coaching_count": len(coaching),
+                "confident_heard_sound_count": heard_sound_count,
+                "confident_hint_count": hint_count,
                 "api_pipeline_verified": True,
                 "inference_verified": True,
                 "note": "Synthetic eSpeak audio; pipeline smoke test only, not learner-accuracy validation.",

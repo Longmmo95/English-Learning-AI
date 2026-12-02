@@ -105,6 +105,10 @@ jobs:
           assert "pronunciationHintVi" in app and "shouldShowPronunciationScores" in app
           assert "retry_recommended" in app
           assert "sound_feedback" in precise
+          assert 'sensitivity="careful"' in precise
+          assert "feedback_sensitivity" in precise
+          assert "Gợi ý thử:" in app
+          assert "cẩn trọng" in app
           assert "shouldShowPronunciationScores" in audio
           assert "pronunciationHintVi" in audio
           assert "chưa xác minh model weights hoặc suy luận thật" in app

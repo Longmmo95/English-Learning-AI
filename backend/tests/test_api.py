@@ -402,6 +402,7 @@ def test_pronunciada_response_contains_valid_sentence_word_and_phone_probabiliti
         words=[word],
         sound_feedback=lambda **kwargs: {
             "schema_version": 1,
+            "sensitivity": kwargs.get("sensitivity"),
             "sounds": [
                 {
                     "kind": "substitution", "word": "Hello", "expected": "h",
@@ -434,6 +435,7 @@ def test_pronunciada_response_contains_valid_sentence_word_and_phone_probabiliti
     assert payload["words"][0]["probability"] == 0.87
     assert payload["words"][0]["phones"][0]["ipa"] == "h"
     assert payload["words"][0]["phones"][0]["probability"] == 0.91
+    assert payload["feedback_sensitivity"] == "careful"
     assert payload["coaching"][0]["heard"] == "x"
     assert payload["coaching"][0]["heard_confidence"] == 0.91
     assert payload["coaching"][0]["error_probability"] == 0.93
@@ -449,7 +451,7 @@ def test_pronunciada_feedback_failure_does_not_invalidate_acoustic_scores():
     phone = SimpleNamespace(ipa="h", prob=0.91, start=0.02, end=0.08, heard=None)
     word = SimpleNamespace(text="Hello", prob=0.87, start=0.02, end=0.55, phones=[phone])
 
-    def broken_feedback():
+    def broken_feedback(**kwargs):
         raise RuntimeError("feedback unavailable")
 
     result = SimpleNamespace(prob=0.84, words=[word], sound_feedback=broken_feedback)
@@ -457,6 +459,7 @@ def test_pronunciada_feedback_failure_does_not_invalidate_acoustic_scores():
     assert payload["score"] == 84.0
     assert payload["words"][0]["probability"] == 0.87
     assert payload["coaching"] == []
+    assert payload["feedback_sensitivity"] == "unavailable"
 
 
 def test_pronunciada_response_rejects_invalid_word_probability():

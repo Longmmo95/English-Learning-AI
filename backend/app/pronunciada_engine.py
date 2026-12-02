@@ -142,10 +142,15 @@ def build_response(result: Any) -> dict:
         })
 
     coaching = []
+    feedback_sensitivity = "unavailable"
     feedback_method = getattr(result, "sound_feedback", None)
     if callable(feedback_method):
         try:
-            feedback = feedback_method()
+            feedback = feedback_method(sensitivity="careful")
+            feedback_sensitivity = (
+                str(feedback.get("sensitivity") or "careful")
+                if isinstance(feedback, dict) else "careful"
+            )
             raw_sounds = feedback.get("sounds", []) if isinstance(feedback, dict) else []
             sounds = raw_sounds[:30] if isinstance(raw_sounds, list) else []
             for item in sounds:
@@ -177,6 +182,7 @@ def build_response(result: Any) -> dict:
         except Exception:
             # A feedback failure must not invalidate otherwise valid acoustic scores.
             coaching = []
+            feedback_sensitivity = "unavailable"
 
     audio = getattr(result, "audio", None)
     audio_quality = None
@@ -197,6 +203,7 @@ def build_response(result: Any) -> dict:
         "phoneme_level_scores": True,
         "words": words,
         "coaching": coaching,
+        "feedback_sensitivity": feedback_sensitivity,
         "audio_quality": audio_quality,
         "fluency_probability": (
             round(_probability(result.fluency, "fluency"), 4)

@@ -213,10 +213,10 @@ function speaking(){
    const errorProbability=typeof item.error_probability==="number"&&Number.isFinite(item.error_probability)&&item.error_probability>=0&&item.error_probability<=1?Math.round(item.error_probability*100):null;
    const heardConfidence=typeof item.heard_confidence==="number"&&Number.isFinite(item.heard_confidence)&&item.heard_confidence>=0&&item.heard_confidence<=1?Math.round(item.heard_confidence*100):null;
    const heardHtml=item.heard
-    ? '<small>Âm thay thế được mô hình nhận diện: /'+safe(item.heard)+'/</small>'+(heardConfidence===null?"":'<small>Độ tin cậy khi gọi tên âm: '+heardConfidence+'%</small>')
+    ? '<small>Âm thay thế mô hình nghiêng về: /'+safe(item.heard)+'/</small>'+(heardConfidence===null?"":'<small>Độ tin cậy khi gọi tên âm: '+heardConfidence+'%</small>')
     : (item.kind==="missing"?'<small>Mô hình nghi âm này bị thiếu.</small>':'<small>Mô hình chưa đủ tin cậy để gọi tên âm thay thế; ứng dụng không đoán.</small>');
    const hintText=window.ELAAudioRecording?.pronunciationHintVi?.(item.hint,item.expected)||"";
-   const hintHtml=hintText?'<small>Gợi ý luyện: '+safe(hintText)+'</small>':"";
+   const hintHtml=hintText?'<small>Gợi ý thử: '+safe(hintText)+'</small>':"";
    return '<div class="pronunciation-error"><b>'+safe(item.word||"Từ cần luyện")+'</b><small>Mong đợi: /'+safe(item.expected||"—")+'/</small>'+heardHtml+hintHtml+(errorProbability===null?"":'<small>Xác suất mô hình đánh dấu âm này là lỗi: '+errorProbability+'%</small>')+'</div>';
   }).join(""):'<p class="muted">Mô hình không trả về gợi ý lỗi cụ thể cho câu này. Điều đó không đồng nghĩa phát âm hoàn hảo.</p>';
   const audioHtml=recordingPlaybackUrl?'<audio id="pronunciation-recording" class="pronunciation-audio" controls preload="metadata" playsinline aria-label="Nghe lại toàn bộ bản ghi âm" src="'+safe(recordingPlaybackUrl)+'"></audio>':"";
@@ -250,10 +250,10 @@ function speaking(){
    '<p class="muted">Xác suất do mô hình trả về; đây không phải điểm thi hoặc chứng nhận trình độ.</p>'+
    audioHtml+
    '<b>Xác suất mô hình theo từng từ:</b>'+wordHtml+
-   '<b>Gợi ý phát âm từ mô hình:</b>'+errorHtml+
+   '<b>Gợi ý tham khảo từ mô hình:</b>'+errorHtml+
    qualityHtml+metricsHtml+
    '<p class="muted">Các mốc thời gian dùng để phát lại đoạn tương ứng trong bản ghi gốc. Âm vị và xác suất chỉ hiển thị khi engine trả dữ liệu hợp lệ.</p>'+
-   '<p class="muted">Tên âm thay thế chỉ hiện khi mô hình đủ tin cậy; gợi ý khẩu hình chỉ hiện khi độ tin cậy đạt 90%. Nếu chưa đủ chắc, ứng dụng không đoán.</p>'+
+   '<p class="muted">Gợi ý đang dùng chế độ cẩn trọng và chỉ mang tính tham khảo, không phải kết luận lỗi. Tên âm thay thế chỉ hiện khi confidence đạt 80%; gợi ý khẩu hình chỉ hiện khi đạt 90%. Nếu chưa đủ chắc, ứng dụng không đoán.</p>'+
    '<p class="muted">Kết quả chưa được hiệu chuẩn riêng cho giọng người học Việt Nam; hãy dùng như phản hồi luyện tập, không xem là kết luận tuyệt đối.</p>';
   recordingPlayback=result.querySelector("#pronunciation-recording");
   result.querySelectorAll("[data-pronunciation-start]").forEach(button=>button.addEventListener("click",()=>{
