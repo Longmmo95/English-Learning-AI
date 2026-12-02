@@ -3,13 +3,13 @@
 This project optionally uses the following pronunciation-scoring components when the
 Pronunciada backend extra is installed.
 
-## Pronunciada 1.1.1
+## Pronunciada 1.1.7
 
 - Project: https://github.com/moglearn/pronunciada
-- PyPI release: https://pypi.org/project/pronunciada/1.1.1/
+- PyPI release: https://pypi.org/project/pronunciada/1.1.7/
 - Code license: Apache License 2.0.
 - The upstream package includes data and lexicons with additional licenses. The upstream
-  SPDX expression is Apache-2.0 AND CC-BY-SA-4.0 AND BSD-2-Clause AND MIT.
+  SPDX expression reported for 1.1.7 is Apache-2.0 AND CC-BY-SA-4.0 AND CC-BY-4.0 AND BSD-2-Clause AND MIT.
 - Preserve the upstream `NOTICE`, `LICENSE`, `docs/LICENSING.md` and per-file lexicon
   attribution when redistributing the package or a container that includes it.
 
