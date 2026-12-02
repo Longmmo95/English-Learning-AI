@@ -38,7 +38,7 @@ Website học tiếng Anh độc lập cho người Việt mới bắt đầu (A
 - [x] Adapter API tùy chọn cho OpenPronounce 0.4.0: giữ endpoint tương thích, trả điểm tổng câu và phản hồi lỗi theo từ/âm vị.
 - [x] Adapter API riêng cho Pronunciada 1.1.7: endpoint `/api/v1/pronunciation/analyze-precise` trả xác suất tổng câu, từng từ và từng âm vị; chuyển âm thanh về WAV mono 16 kHz, giới hạn file/thời lượng và không tạo điểm giả khi inference lỗi.
 - [x] CI có smoke test inference CPU Q4 thật với âm thanh eSpeak tổng hợp. Test xác nhận mô hình tải và trả điểm từng từ, không thay thế kiểm định với giọng người học Việt Nam.
-- [x] Phản hồi âm thanh dùng chế độ cẩn trọng; chỉ nêu âm thay thế khi confidence đạt 80%, gợi ý khẩu hình khi đạt 90%, và ẩn xác suất khi engine khuyên ghi âm lại.
+- [x] Phản hồi âm thanh dùng chế độ cẩn trọng; chỉ nêu âm thay thế khi confidence đạt 80%, gợi ý khẩu hình khi đạt 90%, ánh xạ các vị trí/cách cấu âm IPA phổ biến sang hướng dẫn tiếng Việt và ẩn xác suất khi engine khuyên ghi âm lại.
 - [x] Giới hạn 10 yêu cầu phân tích/phút/IP trên mỗi tiến trình backend; từ chối quá giới hạn bằng HTTP 429.
 - [x] Kiểm tra thời lượng media bằng `ffprobe` trước khi giải mã (timeout 5 giây, tối đa 30 giây) và kiểm tra lại waveform sau giải mã để hạn chế tệp nén dài gây tiêu thụ RAM/CPU.
 - [x] Docker chạy bằng tài khoản không phải root, có health check và được build/smoke-test trong CI.
