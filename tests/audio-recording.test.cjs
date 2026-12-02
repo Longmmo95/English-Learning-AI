@@ -111,3 +111,14 @@ test("provides a specific Vietnamese cue for English fricatives", () => {
     "Tạo khe hẹp để luồng hơi đi qua liên tục, tạo tiếng xát khi phát âm /θ/."
   );
 });
+
+test("backness hints move the tongue opposite the detected deviation", () => {
+  assert.equal(
+    pronunciationHintVi({ feature: "backness", direction: 1, confidence: 0.95 }, "æ"),
+    "Đưa lưỡi về phía trước khi phát âm /æ/."
+  );
+  assert.equal(
+    pronunciationHintVi({ feature: "backness", direction: -1, confidence: 0.95 }, "u"),
+    "Kéo lưỡi lùi về phía sau khi phát âm /u/."
+  );
+});
