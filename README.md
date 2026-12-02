@@ -15,11 +15,12 @@ Website học tiếng Anh độc lập cho người Việt mới bắt đầu (A
 - Workflow mới đóng gói manifest, icon, service worker và `audio-recording.js`; bản Pages cũ có thể chưa có đủ các tệp này.
 - GitHub chỉ cho chạy `workflow_dispatch` từ giao diện khi workflow đã có trên nhánh mặc định. CI và Pages workflow hiện nằm trên các nhánh feature, chưa được đưa lên `main`; không tự sao chép workflow hoặc thay đổi nhánh mặc định. Việc xuất bản vẫn cần chủ repository chủ động duyệt.
 
-## CI gần nhất đã xác minh trước đợt hardening URL — 30/11/2026 (run #187)
-- Feature branch tại thời điểm kiểm tra: `feature/pronunciada-integration`, commit mã `4e0405c5ae534ef5a9285fd61ac2e2c87d543ae5`.
-- Latest feature CI #187: cả 5 job thành công; frontend `11/11` Node tests, backend `43 passed`, Hugging Face adapter đạt, Docker build/health đạt với `GET /health` HTTP 200.
-- Pronunciada 1.1.1 CPU INT8 tải model và căn chỉnh 6 từ, trả đủ 6 xác suất từ trên âm thanh eSpeak tổng hợp. Đây là smoke test kỹ thuật, không phải kiểm định độ chính xác trên người học Việt Nam.
-- Các thay đổi xác thực URL backend trong commit kế tiếp sẽ được kiểm tra lại bằng CI mới; chưa có kiểm thử end-to-end trên iPhone thật.
+## CI đã xác minh mới nhất — 02/12/2026 (run #192)
+- Nhánh phát triển: `feature/pronunciada-integration`, commit `5084ebcbd301d69e2ada53133608583bdbd7b150`.
+- Latest feature CI #192: cả 5 job đều thành công. Backend: `46 passed in 0.41s`; frontend syntax/integration và Node tests đạt; Hugging Face adapter đạt; Docker build + `GET /health` trả HTTP 200.
+- Pronunciada 1.1.7 chạy CPU Q4 qua FastAPI với tệp M4A: HTTP 200, căn chỉnh 6 từ và trả 21 xác suất âm vị; chế độ phản hồi âm thanh `careful` hoạt động.
+- Smoke test dùng giọng eSpeak tổng hợp để xác nhận đường tải model, giải mã M4A và suy luận. Nó **không** đánh giá độ chính xác trên giọng người học Việt Nam.
+- Chưa có kiểm thử end-to-end bằng micro trên iPhone thật và chưa triển khai backend HTTPS công khai.
 
 ## Tính năng hiện có
 - [x] Trang tổng quan và lộ trình 12 bài học A1, gồm 114 từ vựng, 60 mẫu câu song ngữ và 12 câu hỏi ngữ pháp: chào hỏi, gia đình, công việc hằng ngày, đồ ăn & thức uống, mua sắm, địa điểm & chỉ đường, số đếm & thời gian, nhà cửa, phương tiện, thời tiết & quần áo, sở thích và sức khỏe.
@@ -35,18 +36,20 @@ Website học tiếng Anh độc lập cho người Việt mới bắt đầu (A
 - [x] Mỗi bài học có một mục ngữ pháp A1, ví dụ và câu hỏi trắc nghiệm tương tác; API trả cùng dữ liệu ngữ pháp.
 - [x] API FastAPI cho danh sách/chi tiết bài học và kiểm thử tự động.
 - [x] Adapter API tùy chọn cho OpenPronounce 0.4.0: giữ endpoint tương thích, trả điểm tổng câu và phản hồi lỗi theo từ/âm vị.
-- [x] Adapter API riêng cho Pronunciada 1.1.1: endpoint `/api/v1/pronunciation/analyze-precise` trả xác suất tổng câu, từng từ và từng âm vị; chuyển âm thanh về WAV mono 16 kHz, giới hạn file/thời lượng và không tạo điểm giả khi inference lỗi.
-- [x] CI có smoke test inference CPU INT8 thật với âm thanh eSpeak tổng hợp. Test xác nhận mô hình tải và trả điểm từng từ, không thay thế kiểm định với giọng người học Việt Nam.
+- [x] Adapter API riêng cho Pronunciada 1.1.7: endpoint `/api/v1/pronunciation/analyze-precise` trả xác suất tổng câu, từng từ và từng âm vị; chuyển âm thanh về WAV mono 16 kHz, giới hạn file/thời lượng và không tạo điểm giả khi inference lỗi.
+- [x] CI có smoke test inference CPU Q4 thật với âm thanh eSpeak tổng hợp. Test xác nhận mô hình tải và trả điểm từng từ, không thay thế kiểm định với giọng người học Việt Nam.
+- [x] Phản hồi âm thanh dùng chế độ cẩn trọng; chỉ nêu âm thay thế khi confidence đạt 80%, gợi ý khẩu hình khi đạt 90%, và ẩn xác suất khi engine khuyên ghi âm lại.
 - [x] Giới hạn 10 yêu cầu phân tích/phút/IP trên mỗi tiến trình backend; từ chối quá giới hạn bằng HTTP 429.
 - [x] Kiểm tra thời lượng media bằng `ffprobe` trước khi giải mã (timeout 5 giây, tối đa 30 giây) và kiểm tra lại waveform sau giải mã để hạn chế tệp nén dài gây tiêu thụ RAM/CPU.
 - [x] Docker chạy bằng tài khoản không phải root, có health check và được build/smoke-test trong CI.
 - [ ] Triển khai backend HTTPS riêng có cài Pronunciada và model weights để website công khai có thể gửi âm thanh chấm điểm.
 
 ## Giới hạn cần biết
-- Luyện nói trên trình duyệt vẫn là chế độ dự phòng, không phải chấm phát âm. API có hai engine tùy chọn: OpenPronounce 0.4.0 (điểm tổng câu) và Pronunciada 1.1.1 (xác suất câu/từ/âm vị); cần backend riêng và ffmpeg. Pronunciada dùng model INT8 khoảng 71 MB, tải ở lần inference đầu. Các xác suất là ước lượng, cần kiểm định thêm với người học Việt Nam.
+- Luyện nói trên trình duyệt vẫn là chế độ dự phòng, không phải chấm phát âm. API có hai engine tùy chọn: OpenPronounce 0.4.0 (điểm tổng câu) và Pronunciada 1.1.7 (xác suất câu/từ/âm vị); cần backend riêng và ffmpeg. Pronunciada dùng model ZIPA Q4 khoảng 52 MB, tải ở lần inference đầu. Các xác suất là ước lượng, cần kiểm định thêm với người học Việt Nam.
 - API FastAPI chưa được triển khai lên máy chủ công khai; GitHub Pages hiện chỉ xuất bản frontend tĩnh. Có thể chạy backend miễn phí trên máy cá nhân để thử nghiệm; không giả định có dịch vụ public luôn bật miễn phí.
+- Chưa có bộ ghi âm người học Việt Nam được gán nhãn độc lập; chưa thể xác nhận độ chính xác cho giọng Việt hoặc đặt ngưỡng đạt/trượt. Quy trình kiểm định dự kiến: [docs/PRONUNCIATION-VIETNAMESE-EVALUATION.md](docs/PRONUNCIATION-VIETNAMESE-EVALUATION.md).
 - Giữ `openpronounce==0.4.0` (MIT) có chủ đích. PyPI phát hành 1.0.0 ngày 18/11/2026 với giấy phép AGPL-3.0 và API Python `assess()` mới; không tự nâng cấp trước khi rà soát giấy phép và chuyển đổi/kiểm thử adapter.
-- Pronunciada 1.1.1 đã được nối vào API riêng, dùng `Scorer("en", precision="int8")` trên CPU. Model khoảng 71 MB được tải ở lần phân tích đầu tiên. Endpoint status chỉ báo package hiện diện; inference chỉ được xác nhận khi phân tích âm thanh thật thành công. CI smoke test dùng giọng eSpeak tổng hợp, không chứng minh độ chính xác trên người học Việt Nam.
+- Pronunciada 1.1.7 đã được nối vào API riêng, dùng `Scorer("en", precision="q4", threads=2)` trên CPU. Model ZIPA Q4 khoảng 52 MB được tải ở lần phân tích đầu tiên. Endpoint status chỉ báo package hiện diện; inference chỉ được xác nhận khi phân tích âm thanh thật thành công. CI smoke test dùng giọng eSpeak tổng hợp, không chứng minh độ chính xác trên người học Việt Nam.
 - Giấy phép Pronunciada: mã nguồn Apache-2.0; gói có dữ liệu/lexicon theo các giấy phép bổ sung (CC-BY-SA-4.0, BSD-2-Clause, MIT); model ZIPA tải riêng theo CC BY 4.0. Phải giữ NOTICE/ghi công và tuân thủ giấy phép dữ liệu từ điển trước khi phân phối.
 - Hugging Face ZeroGPU là tùy chọn Gradio; chỉ dùng nếu tài khoản cá nhân miễn phí đủ điều kiện và còn quota. Theo tài liệu Hugging Face hiện tại (18/11/2026), tài khoản cá nhân ở trạng thái tốt, đã xác minh email và có tuổi tài khoản trên 30 ngày có thể host tối đa 2 ZeroGPU Spaces; quota Free là 5 phút GPU/ngày. ZeroGPU chỉ hỗ trợ Gradio. Không nâng cấp PRO, không mua/nạp credits và không bật phần cứng trả phí; nếu hết quota hoặc không đủ điều kiện thì dừng, không phát sinh chi phí.
 - CI kiểm tra cú pháp/tích hợp frontend, API tests, cấu hình Gradio và build/smoke-test Docker. Test backend cài thêm `httpx2` trong `requirements-dev.txt` để tránh đường tương thích cũ của Starlette TestClient.
