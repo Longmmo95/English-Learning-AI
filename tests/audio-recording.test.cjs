@@ -93,3 +93,21 @@ test("Vietnamese articulation hints are shown only at the 90 percent confidence 
     /Bật rung dây thanh/
   );
 });
+
+test("maps standard IPA places of articulation to Vietnamese guidance", () => {
+  assert.equal(
+    pronunciationHintVi({ feature: "place", expected: "dental", confidence: 0.95 }, "θ"),
+    "Tạo /θ/ bằng cách đưa đầu lưỡi chạm nhẹ hoặc đặt sát răng trên."
+  );
+  assert.equal(
+    pronunciationHintVi({ feature: "place", expected: "velar", confidence: 0.95 }, "k"),
+    "Tạo /k/ bằng cách nâng phần sau lưỡi lên vùng ngạc mềm."
+  );
+});
+
+test("provides a specific Vietnamese cue for English fricatives", () => {
+  assert.equal(
+    pronunciationHintVi({ feature: "manner", expected: "fricative", confidence: 0.95 }, "θ"),
+    "Tạo khe hẹp để luồng hơi đi qua liên tục, tạo tiếng xát khi phát âm /θ/."
+  );
+});
