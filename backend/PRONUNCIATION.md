@@ -55,25 +55,27 @@ Bản ghi âm được gửi đến backend do bạn tự quản lý; endpoint x
 OpenPronounce công bố giới hạn nhận diện và khả năng báo nhầm; không nên xem điểm số là kết luận tuyệt đối. Chỉ chấm câu tiếng Anh ngắn (tối đa 30 giây), thu âm rõ, nói tự nhiên, không có tiếng ồn nền lớn.
 
 
-## Pronunciada 1.1.1 — engine chấm từng từ đã tích hợp trên feature branch
+## Pronunciada 1.1.7 — engine chấm từng từ đã tích hợp trên feature branch
 
-**Pronunciada 1.1.1** đã được tích hợp vào adapter FastAPI riêng trên nhánh `feature/pronunciada-integration`. Bản phát hành PyPI ngày 26/11/2026 công bố API Python:
+**Pronunciada 1.1.7** đã được tích hợp vào adapter FastAPI riêng trên nhánh `feature/pronunciada-integration`. Bản phát hành PyPI ngày 30/11/2026 công bố API Python:
 
     from pronunciada import Scorer
-    scorer = Scorer("en", precision="int8")
+    scorer = Scorer("en", precision="q4", threads=2)
     result = scorer.score("clip.wav", "Good morning")
 
-result.prob là xác suất tổng câu; result.words[].prob là xác suất hiệu chuẩn cho từng từ; từng từ còn có điểm âm vị và thông tin thời gian. Chế độ INT8 dùng model khoảng 71 MB, chạy CPU không cần GPU. Package tải từ PyPI khoảng 34,5 MB; model được tải ở lần dùng đầu tiên. Nguồn: https://pypi.org/project/pronunciada/1.1.1/.
+result.prob là xác suất tổng câu; result.words[].prob là xác suất hiệu chuẩn cho từng từ; từng từ còn có điểm âm vị và thông tin thời gian. Chế độ Q4 dùng model ZIPA Q4 khoảng 52 MB, chạy CPU không cần GPU. Package tải từ PyPI khoảng 34,5 MB; model được tải ở lần dùng đầu tiên. Nguồn: https://pypi.org/project/pronunciada/1.1.1/.
 
 ### Kiểm chứng kỹ thuật trong CI
 
-Workflow có job riêng pronunciada-cpu-smoke: cài chính xác pronunciada==1.1.1, tạo một câu tiếng Anh mẫu bằng eSpeak NG, tải model INT8 và chạy suy luận CPU thật qua scripts/pronunciada_smoke.py. Job xác nhận kết quả có xác suất câu và xác suất hợp lệ cho từng từ. Không dùng điểm giả hoặc mock model trong job này.
+Workflow có job riêng pronunciada-cpu-smoke: cài chính xác pronunciada==1.1.7, tạo một câu tiếng Anh mẫu bằng eSpeak NG, tải model Q4 và chạy suy luận CPU thật qua scripts/pronunciada_smoke.py. Job xác nhận kết quả có xác suất câu và xác suất hợp lệ cho từng từ. Ở run #192 ngày 02/12/2026, job gửi M4A qua FastAPI, căn chỉnh 6 từ và trả 21 xác suất âm vị. Không dùng điểm giả hoặc mock model trong job này.
 
-Đây chỉ là smoke test bằng giọng tổng hợp để xác minh package, model weights và đường suy luận. Nó **không** thay thế đánh giá độ chính xác trên giọng người học Việt Nam và không hiệu chuẩn ngưỡng đạt/trượt. Trên feature branch, giao diện gọi endpoint Pronunciada /api/v1/pronunciation/analyze-precise; endpoint OpenPronounce /api/v1/pronunciation/analyze vẫn được giữ riêng để tương thích và chỉ trả điểm tổng câu. Giao diện chỉ hiển thị xác suất từng từ khi response thực có engine=Pronunciada 1.1.1, word_level_scores=true và từng xác suất hợp lệ.
+Đây chỉ là smoke test bằng giọng tổng hợp để xác minh package, model weights và đường suy luận. Nó **không** thay thế đánh giá độ chính xác trên giọng người học Việt Nam và không hiệu chuẩn ngưỡng đạt/trượt.
+
+Adapter gọi `sound_feedback(sensitivity="careful")`. Giao diện chỉ nêu âm thay thế khi độ tin cậy đạt 0,80 và chỉ hiện gợi ý khẩu hình khi đạt 0,90; nếu chất lượng âm thanh yêu cầu ghi lại, giao diện ẩn các xác suất. Đây là hàng rào giảm suy đoán, không phải bằng chứng mô hình đã chính xác với giọng Việt. Trên feature branch, giao diện gọi endpoint Pronunciada /api/v1/pronunciation/analyze-precise; endpoint OpenPronounce /api/v1/pronunciation/analyze vẫn được giữ riêng để tương thích và chỉ trả điểm tổng câu. Giao diện chỉ hiển thị xác suất từng từ khi response thực có engine=Pronunciada 1.1.7, word_level_scores=true và từng xác suất hợp lệ.
 
 ### Giấy phép và điều kiện trước khi tích hợp
 
-PyPI công bố SPDX expression của package là Apache-2.0 AND CC-BY-SA-4.0 AND BSD-2-Clause AND MIT. Model ZIPA tải riêng theo CC BY 4.0. Cần giữ NOTICE, ghi công model và kiểm tra giấy phép từng dữ liệu/từ điển trước khi phân phối. Không được mô tả toàn bộ package là Apache-2.0 thuần.
+PyPI công bố SPDX expression của package là Apache-2.0 AND CC-BY-SA-4.0 AND CC-BY-4.0 AND BSD-2-Clause AND MIT. Model ZIPA tải riêng theo CC BY 4.0. Cần giữ NOTICE, ghi công model và kiểm tra giấy phép từng dữ liệu/từ điển trước khi phân phối. Không được mô tả toàn bộ package là Apache-2.0 thuần.
 
 Trước khi mở cho người học rộng rãi hoặc triển khai công khai cần: thử trên bản ghi người học Việt Nam có sự đồng ý và giấy phép phù hợp; đánh giá audio im lặng/cắt/clipping/noise; đo RAM/latency CPU trên máy chủ mục tiêu; rà soát alignment/timestamp; hoàn tất attribution/NOTICE. Tích hợp API và smoke test không đồng nghĩa đã chứng minh độ chính xác với giọng Việt Nam.
 
@@ -87,13 +89,13 @@ Từ thư mục gốc repository:
 Lệnh trên tạo một máy chủ CPU. Volume Docker giữ model weights giữa các lần chạy; image có thể lớn do PyTorch và OpenPronounce. Khi đưa lên Internet, cần HTTPS, giới hạn truy cập và giữ CORS theo mặc định chỉ cho https://longmmo95.github.io. Endpoint phân tích có giới hạn cơ bản 10 yêu cầu/phút theo IP trên mỗi tiến trình; khi chạy nhiều worker/instance, phải bổ sung rate limit dùng chung ở reverse proxy/API gateway. Không xem CORS là cơ chế xác thực. Nếu chạy giao diện ở localhost, đặt ELA_ALLOWED_ORIGINS=http://localhost:5500,http://127.0.0.1:5500 trước khi khởi động backend. Không dùng dấu * cho máy chủ công khai.
 
 
-## Engine Pronunciada 1.1.1 — chấm từng từ và âm vị
+## Engine Pronunciada 1.1.7 — chấm từng từ và âm vị
 
 API mới được tách riêng, không thay thế endpoint OpenPronounce cũ:
 
 - GET `/api/v1/pronunciation/precise-status`: chỉ kiểm tra package có cài hay không; không tải model và không khẳng định inference đã sẵn sàng.
 - POST `/api/v1/pronunciation/analyze-precise`: nhận `file` và `expected_text`, trả xác suất tổng câu, từng từ, từng âm vị, mốc thời gian và coaching khi có.
-- Engine chạy CPU INT8 bằng `pronunciada==1.1.1`; model ZIPA khoảng 71 MB được tải ở lần inference đầu tiên. Có thể cấu hình `PRONUNCIADA_THREADS` (1–4, mặc định 2).
+- Engine chạy CPU Q4 bằng `pronunciada==1.1.7`; model ZIPA Q4 khoảng 52 MB được tải ở lần inference đầu tiên. Có thể cấu hình `PRONUNCIADA_THREADS` (1–4, mặc định 2).
 - Upload được kiểm tra kích thước 12 MB và thời lượng tối đa 30 giây trước khi giải mã; ffmpeg chuyển về WAV mono 16 kHz. Tệp tạm được xóa sau phân tích.
 - CI kiểm tra inference thật với âm thanh tổng hợp eSpeak. Điều này chỉ xác nhận model và API thư viện hoạt động; chưa chứng minh độ chính xác với giọng người Việt mới học.
 - Xác suất là ước lượng hiệu chuẩn của mô hình, không phải điểm thi. Nếu âm thanh quá ồn, cắt mất đầu/cuối hoặc từ ngoài từ điển, kết quả có thể sai; cần nghe lại và luyện cùng giọng mẫu.
