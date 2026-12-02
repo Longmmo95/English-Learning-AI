@@ -1,6 +1,6 @@
 # English Learning AI — Implementation Roadmap
 
-Updated: 2026-12-01
+Updated: 2026-12-02
 
 ## Safety boundary
 
@@ -17,8 +17,8 @@ Updated: 2026-12-01
 Repository state at start:
 - Existing A1 frontend: 12 topics, 114 vocabulary items, 60 example phrases, 12 grammar practice items.
 - Existing browser features: dashboard, lesson path, vocabulary with IPA and browser TTS, listening comprehension, flashcards, speaking capture, review, local progress and JSON backup/merge.
-- Existing backend: FastAPI lesson endpoints, legacy OpenPronounce 0.4.0 adapter and integrated Pronunciada 1.1.1 precise adapter on the active feature branch.
-- Latest pre-hardening feature CI #187 on `4e0405c5ae534ef5a9285fd61ac2e2c87d543ae5` passed all five jobs: frontend 11/11 Node tests, backend 43 passed, Hugging Face adapter syntax, Docker build/health HTTP 200, and Pronunciada CPU INT8 inference aligning six words on synthetic eSpeak audio.
+- Existing backend: FastAPI lesson endpoints, legacy OpenPronounce 0.4.0 adapter and integrated Pronunciada 1.1.7 precise adapter on the active feature branch.
+- Latest feature CI #192 on `5084ebcbd301d69e2ada53133608583bdbd7b150` passed all five jobs: backend 46 passed in 0.41s, frontend syntax/integration and Node tests, Hugging Face adapter checks, Docker build/health HTTP 200, and Pronunciada 1.1.7 CPU Q4 inference through FastAPI using an M4A eSpeak fixture (six aligned words, 21 phoneme probabilities).
 - The smoke inference verifies the library/model execution path only; it is not accuracy validation on Vietnamese learner recordings.
 - Browser recording now selects a supported MIME type (WebM/Opus, MP4/M4A, OGG), maps it to a backend-supported filename extension, and rejects unknown formats. Six Node unit tests cover Safari-like MP4 selection and extension mapping; actual iPhone Safari E2E remains outstanding.
 - The manual Pages workflow now copies and verifies `audio-recording.js`; this change does not run or authorize a public deployment.
@@ -33,7 +33,7 @@ Repository state at start:
 - No production deployment and no change to the legacy site.
 
 ### M1 — Pronunciation engine integration (implemented; learner validation outstanding)
-- Add Pronunciada 1.1.1 as an optional backend engine, without silently replacing the existing OpenPronounce adapter.
+- Add Pronunciada 1.1.7 as an optional backend engine, without silently replacing the existing OpenPronounce adapter.
 - Convert supported uploads to a bounded mono 16 kHz WAV before inference; retain file-size and duration preflight checks.
 - Return honest, schema-versioned sentence, word and phoneme probabilities, plus audio-quality warnings.
 - Never fabricate a score when model weights or inference are unavailable.
@@ -109,3 +109,13 @@ Still required before M1 is complete:
 - Added focused Node tests for secure URL normalization and rejection cases, and a CI integration assertion that the app uses the validator.
 - Corrected pronunciation documentation so it distinguishes the integrated Pronunciada precise endpoint from the retained legacy OpenPronounce endpoint. Actual iPhone Safari E2E, Vietnamese-accent learner validation and public HTTPS backend deployment remain outstanding.
 - No Pages deployment, main-branch update, PR merge or legacy-site change.
+
+
+## Delivery update — 2026-12-02
+
+- Re-audited repository metadata, all three branches, PR #1, the active branch tree, recent commits and Actions run #192. Active branch head is `feature/pronunciada-integration` at `5084ebcbd301d69e2ada53133608583bdbd7b150`; `main` remains `9f8314eb5a53686c79d15569b570f2acc35d4585`; PR #1 remains open/draft on the older `feature/interactive-flashcards` head. No rebase, PR retarget, merge or deployment was performed.
+- The three latest pronunciation commits moved the adapter to supported Q4 precision, enabled Pronunciada's `careful` sound-feedback mode and added confidence gates. Replacement-sound labels are only surfaced at confidence >= 0.80; articulatory hints require >= 0.90; poor-audio retry recommendations suppress displayed sentence/word probabilities.
+- CI #192 passed all five jobs. Backend: 46 passed in 0.41s. The CPU smoke job uploaded a synthetic eSpeak M4A through FastAPI and verified HTTP 200, six aligned words, 21 phoneme probabilities and careful feedback. Docker health returned HTTP 200.
+- Corrected README, engine guide and third-party notices to match the pinned `pronunciada==1.1.7`, Q4 precision, current model size and current SPDX expression. Added a Vietnamese-learner evaluation protocol.
+- The smoke fixture is synthetic speech. No consented Vietnamese learner recordings with independent human labels have been evaluated; therefore no claim of Vietnamese-accent accuracy or pass/fail threshold is justified. Real iPhone microphone E2E, desktop/mobile visual viewport checks, and public HTTPS backend deployment remain outstanding.
+- No Pages deployment, no `main` update, no PR merge, no new paid service and no modification to the legacy website.
