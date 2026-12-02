@@ -1,4 +1,4 @@
-"""Optional Pronunciada 1.1.1 CPU pronunciation scoring adapter.
+"""Optional Pronunciada 1.1.7 CPU pronunciation scoring adapter.
 
 This adapter is intentionally separate from the legacy OpenPronounce endpoint.
 It converts uploads to bounded 16 kHz mono PCM WAV and returns calibrated
@@ -38,7 +38,7 @@ def engine_status() -> dict:
     return {
         "available": installed,
         "package_installed": installed,
-        "engine": "Pronunciada 1.1.1" if installed else None,
+        "engine": "Pronunciada 1.1.7" if installed else None,
         "inference_verified": False,
         "score_granularity": "sentence" if installed else "not_available",
         "word_level_scores": installed,
@@ -142,23 +142,40 @@ def build_response(result: Any) -> dict:
         })
 
     coaching = []
-    coach_method = getattr(result, "coaching", None)
-    if callable(coach_method):
+    feedback_method = getattr(result, "sound_feedback", None)
+    if callable(feedback_method):
         try:
-            for item in coach_method(max_items=30):
-                if isinstance(item, dict):
-                    coaching.append({
-                        "kind": _json_safe(item.get("kind")),
-                        "word": _json_safe(item.get("word")),
-                        "expected": _json_safe(item.get("expected_ipa", item.get("expected"))),
-                        "heard": _json_safe(item.get("heard_ipa", item.get("heard"))),
-                        "confidence": _json_safe(item.get("confidence")),
-                        "error_probability": _json_safe(item.get("error_prob")),
-                        "start": _json_safe(item.get("start")),
-                        "end": _json_safe(item.get("end")),
-                    })
+            feedback = feedback_method()
+            raw_sounds = feedback.get("sounds", []) if isinstance(feedback, dict) else []
+            sounds = raw_sounds[:30] if isinstance(raw_sounds, list) else []
+            for item in sounds:
+                if not isinstance(item, dict):
+                    continue
+                off = item.get("off") if isinstance(item.get("off"), dict) else {}
+                heard = item.get("heard") if isinstance(item.get("heard"), dict) else None
+                hint = item.get("hint") if isinstance(item.get("hint"), dict) else None
+                coaching.append({
+                    "kind": _json_safe(item.get("kind")),
+                    "word": _json_safe(item.get("word")),
+                    "expected": _json_safe(item.get("expected")),
+                    # sound_feedback only supplies these claims when its confidence bars pass.
+                    "heard": _json_safe(heard.get("ipa")) if heard else None,
+                    "heard_confidence": _json_safe(heard.get("confidence")) if heard else None,
+                    "error_probability": _json_safe(off.get("confidence")),
+                    "hint": {
+                        "feature": _json_safe(hint.get("feature")),
+                        "expected": _json_safe(hint.get("expected")),
+                        "heard": _json_safe(hint.get("heard")),
+                        "direction": _json_safe(hint.get("direction")),
+                        "confidence": _json_safe(hint.get("confidence")),
+                        "tip_key": _json_safe(hint.get("tip_key")),
+                    } if hint else None,
+                    "start": _json_safe(item.get("start")),
+                    "end": _json_safe(item.get("end")),
+                    "tier": _json_safe(item.get("tier")),
+                })
         except Exception:
-            # A coaching failure must not invalidate otherwise valid acoustic scores.
+            # A feedback failure must not invalidate otherwise valid acoustic scores.
             coaching = []
 
     audio = getattr(result, "audio", None)
@@ -171,7 +188,7 @@ def build_response(result: Any) -> dict:
 
     return {
         "schema_version": 1,
-        "engine": "Pronunciada 1.1.1",
+        "engine": "Pronunciada 1.1.7",
         "text": getattr(result, "text", ""),
         "score": round(sentence_prob * 100, 1),
         "score_probability": round(sentence_prob, 4),

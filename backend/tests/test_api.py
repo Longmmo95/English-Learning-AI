@@ -364,7 +364,7 @@ def test_pronunciada_status_does_not_claim_inference_is_verified(monkeypatch):
     payload = pronunciada_engine.engine_status()
     assert payload["package_installed"] is True
     assert payload["available"] is True
-    assert payload["engine"] == "Pronunciada 1.1.1"
+    assert payload["engine"] == "Pronunciada 1.1.7"
     assert payload["inference_verified"] is False
     assert payload["score_granularity"] == "sentence"
     assert payload["word_level_scores"] is True
@@ -380,7 +380,26 @@ def test_pronunciada_response_contains_valid_sentence_word_and_phone_probabiliti
     result = SimpleNamespace(
         prob=0.84,
         words=[word],
-        coaching=lambda **kwargs: [],
+        sound_feedback=lambda **kwargs: {
+            "schema_version": 1,
+            "sounds": [
+                {
+                    "kind": "substitution", "word": "Hello", "expected": "h",
+                    "off": {"confidence": 0.93},
+                    "heard": {"ipa": "x", "confidence": 0.91},
+                    "hint": {
+                        "feature": "voicing", "expected": "voiced", "heard": "voiceless",
+                        "direction": 0, "confidence": 0.95, "tip_key": "feature.voicing.add",
+                    },
+                    "start": 0.02, "end": 0.08, "tier": 3,
+                },
+                {
+                    "kind": "substitution", "word": "world", "expected": "ɹ",
+                    "off": {"confidence": 0.71}, "heard": None, "hint": None,
+                    "start": 0.1, "end": 0.3, "tier": 1,
+                },
+            ],
+        },
         audio={"issues": [], "retry_recommended": False},
         fluency=0.9,
         completeness=1.0,
@@ -395,6 +414,29 @@ def test_pronunciada_response_contains_valid_sentence_word_and_phone_probabiliti
     assert payload["words"][0]["probability"] == 0.87
     assert payload["words"][0]["phones"][0]["ipa"] == "h"
     assert payload["words"][0]["phones"][0]["probability"] == 0.91
+    assert payload["coaching"][0]["heard"] == "x"
+    assert payload["coaching"][0]["heard_confidence"] == 0.91
+    assert payload["coaching"][0]["error_probability"] == 0.93
+    assert payload["coaching"][0]["hint"]["tip_key"] == "feature.voicing.add"
+    assert payload["coaching"][1]["heard"] is None
+    assert payload["coaching"][1]["hint"] is None
+
+
+def test_pronunciada_feedback_failure_does_not_invalidate_acoustic_scores():
+    from types import SimpleNamespace
+    from app.pronunciada_engine import build_response
+
+    phone = SimpleNamespace(ipa="h", prob=0.91, start=0.02, end=0.08, heard=None)
+    word = SimpleNamespace(text="Hello", prob=0.87, start=0.02, end=0.55, phones=[phone])
+
+    def broken_feedback():
+        raise RuntimeError("feedback unavailable")
+
+    result = SimpleNamespace(prob=0.84, words=[word], sound_feedback=broken_feedback)
+    payload = build_response(result)
+    assert payload["score"] == 84.0
+    assert payload["words"][0]["probability"] == 0.87
+    assert payload["coaching"] == []
 
 
 def test_pronunciada_response_rejects_invalid_word_probability():
@@ -402,7 +444,7 @@ def test_pronunciada_response_rejects_invalid_word_probability():
     from app.pronunciada_engine import build_response
 
     word = SimpleNamespace(text="Hello", prob=1.5, start=0.0, end=0.5, phones=[])
-    result = SimpleNamespace(prob=0.8, words=[word], coaching=lambda **kwargs: [])
+    result = SimpleNamespace(prob=0.8, words=[word], sound_feedback=lambda **kwargs: {"sounds": []})
     with pytest.raises(RuntimeError, match="word probability"):
         build_response(result)
 
@@ -412,7 +454,7 @@ def test_precise_pronunciation_endpoint_returns_word_level_contract(monkeypatch)
 
     expected = {
         "schema_version": 1,
-        "engine": "Pronunciada 1.1.1",
+        "engine": "Pronunciada 1.1.7",
         "text": "",
         "score": 84.0,
         "score_probability": 0.84,

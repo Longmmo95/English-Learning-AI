@@ -2,7 +2,9 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
   selectSupportedMimeType,
-  extensionForMimeType
+  extensionForMimeType,
+  shouldShowPronunciationScores,
+  pronunciationHintVi
 } = require("../audio-recording.js");
 
 test("prefers WebM/Opus when the browser supports it", () => {
@@ -69,4 +71,25 @@ test("rejects empty and malformed backend URLs", () => {
   const { normalizeApiBase } = require("../audio-recording.js");
   assert.equal(normalizeApiBase(""), null);
   assert.equal(normalizeApiBase("not-a-url"), null);
+});
+
+test("hides pronunciation scores when the model recommends re-recording", () => {
+  assert.equal(shouldShowPronunciationScores({ retry_recommended: true }), false);
+  assert.equal(shouldShowPronunciationScores({ retry_recommended: false }), true);
+  assert.equal(shouldShowPronunciationScores(null), true);
+});
+
+test("Vietnamese articulation hints are shown only at the 90 percent confidence gate", () => {
+  assert.equal(
+    pronunciationHintVi({ feature: "height", direction: -1, confidence: 0.89 }, "æ"),
+    ""
+  );
+  assert.equal(
+    pronunciationHintVi({ feature: "height", direction: -1, confidence: 0.9 }, "æ"),
+    "Mở miệng rộng hơn một chút khi phát âm /æ/."
+  );
+  assert.match(
+    pronunciationHintVi({ feature: "voicing", expected: "voiced", confidence: 0.96 }, "ð"),
+    /Bật rung dây thanh/
+  );
 });

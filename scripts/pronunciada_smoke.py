@@ -73,7 +73,7 @@ def main() -> None:
         )
 
     payload = response.json()
-    if payload.get("engine") != "Pronunciada 1.1.1":
+    if payload.get("engine") != "Pronunciada 1.1.7":
         raise RuntimeError("API did not return the expected Pronunciada engine.")
     if payload.get("word_level_scores") is not True:
         raise RuntimeError("API did not confirm real word-level scores.")
@@ -106,7 +106,7 @@ def main() -> None:
     print(
         json.dumps(
             {
-                "engine": "Pronunciada 1.1.1",
+                "engine": "Pronunciada 1.1.7",
                 "device": "CPU",
                 "precision": "int8",
                 "upload_format": args.audio.suffix.lower(),

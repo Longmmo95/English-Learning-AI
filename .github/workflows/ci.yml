@@ -101,8 +101,15 @@ jobs:
           assert "data-grammar-option" in app
           assert "Xác suất mô hình cho cả câu" in app
           assert "score_probability" in app and "word_level_scores!==true" in app
+          assert "Mô hình chưa đủ tin cậy để gọi tên âm thay thế" in app
+          assert "pronunciationHintVi" in app and "shouldShowPronunciationScores" in app
+          assert "retry_recommended" in app
+          assert "sound_feedback" in precise
+          assert "shouldShowPronunciationScores" in audio
+          assert "pronunciationHintVi" in audio
           assert "chưa xác minh model weights hoặc suy luận thật" in app
-          assert "Độ tin cậy phát hiện lỗi" in app
+          assert "Độ tin cậy khi gọi tên âm" in app
+          assert "Xác suất mô hình đánh dấu âm này là lỗi" in app
           dockerfile = Path("backend/Dockerfile.pronunciation").read_text(encoding="utf-8")
           assert "backend/requirements-pronunciation.txt" in dockerfile
           pages = Path(".github/workflows/pages-preview.yml").read_text(encoding="utf-8")
@@ -173,7 +180,7 @@ jobs:
           assert "openpronounce==0.4.0" in requirements
           backend_pronunciation = Path("backend/requirements-pronunciation.txt").read_text(encoding="utf-8")
           assert "openpronounce==0.4.0" in backend_pronunciation
-          assert "pronunciada==1.1.1" in backend_pronunciation
+          assert "pronunciada==1.1.7" in backend_pronunciation
           assert "@spaces.GPU" in app
           assert "compare_audio_with_text" in app
           assert "demo.queue(default_concurrency_limit=1, max_size=10)" in app
@@ -226,7 +233,7 @@ jobs:
           sudo apt-get install --no-install-recommends -y ffmpeg espeak-ng
           python -m pip install --upgrade pip
           python -m pip install -r backend/requirements-dev.txt
-          python -m pip install "pronunciada==1.1.1"
+          python -m pip install "pronunciada==1.1.7"
       - name: Generate and encode a deterministic Safari-style M4A fixture
         run: |
           espeak-ng -v en-us -s 145 -w "$RUNNER_TEMP/ela-pronunciada-smoke.wav" "Good morning. My name is Alex."
