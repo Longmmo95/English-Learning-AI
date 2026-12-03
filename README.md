@@ -15,10 +15,10 @@ Website học tiếng Anh độc lập cho người Việt mới bắt đầu (A
 - Workflow mới đóng gói manifest, icon, service worker và `audio-recording.js`; bản Pages cũ có thể chưa có đủ các tệp này.
 - GitHub chỉ cho chạy `workflow_dispatch` từ giao diện khi workflow đã có trên nhánh mặc định. CI và Pages workflow hiện nằm trên các nhánh feature, chưa được đưa lên `main`; không tự sao chép workflow hoặc thay đổi nhánh mặc định. Việc xuất bản vẫn cần chủ repository chủ động duyệt.
 
-## CI đã xác minh mới nhất — 02/12/2026 (run #192)
-- Nhánh phát triển: `feature/pronunciada-integration`, commit `5084ebcbd301d69e2ada53133608583bdbd7b150`.
-- Latest feature CI #192: cả 5 job đều thành công. Backend: `46 passed in 0.41s`; frontend syntax/integration và Node tests đạt; Hugging Face adapter đạt; Docker build + `GET /health` trả HTTP 200.
-- Pronunciada 1.1.7 chạy CPU Q4 qua FastAPI với tệp M4A: HTTP 200, căn chỉnh 6 từ và trả 21 xác suất âm vị; chế độ phản hồi âm thanh `careful` hoạt động.
+## CI đã xác minh mới nhất — 02/12/2026 (run #202)
+- Nhánh phát triển: `feature/pronunciada-integration`, commit `df53e26a7748d826c02765bbebef3dee5d3fe4b8`.
+- Latest feature CI #202: cả 5 job đều thành công: Backend API tests, Frontend syntax/integration, Hugging Face Gradio adapter, Pronunciada CPU word-level inference và Docker build/API health smoke test.
+- Pronunciada 1.1.7 chạy CPU Q4 qua FastAPI với tệp M4A eSpeak tổng hợp; workflow xác nhận pipeline suy luận word-level. Run #192 trước đó cũng đạt 5/5 jobs, với 6 từ căn chỉnh và 21 xác suất âm vị.
 - Smoke test dùng giọng eSpeak tổng hợp để xác nhận đường tải model, giải mã M4A và suy luận. Nó **không** đánh giá độ chính xác trên giọng người học Việt Nam.
 - Chưa có kiểm thử end-to-end bằng micro trên iPhone thật và chưa triển khai backend HTTPS công khai.
 
