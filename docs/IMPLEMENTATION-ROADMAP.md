@@ -120,3 +120,13 @@ Still required before M1 is complete:
 - Corrected README, engine guide and third-party notices to match the pinned `pronunciada==1.1.7`, Q4 precision, current model size and current SPDX expression. Added a Vietnamese-learner evaluation protocol.
 - The smoke fixture is synthetic speech. No consented Vietnamese learner recordings with independent human labels have been evaluated; therefore no claim of Vietnamese-accent accuracy or pass/fail threshold is justified. Real iPhone microphone E2E, desktop/mobile visual viewport checks, and public HTTPS backend deployment remain outstanding.
 - No Pages deployment, no `main` update, no PR merge, no new paid service and no modification to the legacy website.
+
+
+## Audit update — 03/12/2026
+
+- Re-read repository metadata, branch refs, feature tree, PR #1, recent commits and the latest 100-run Actions listing. The active branch HEAD is `df53e26a7748d826c02765bbebef3dee5d3fe4b8`; `main` remains `9f8314eb5a53686c79d15569b570f2acc35d4585`. PR #1 remains open and targets the separate `feature/interactive-flashcards` branch; no PR retarget, rebase, merge or deployment was performed.
+- Latest feature workflow run #202 on `df53e26a` completed successfully with all five jobs: Backend API tests, Docker build/API health smoke test, Frontend syntax/integration, Pronunciada CPU word-level inference and Hugging Face Gradio adapter syntax.
+- Investigated the intervening failed run #190 from its job log. The Pronunciada smoke step generated a 2.736-second M4A fixture successfully, but the FastAPI endpoint returned HTTP 503 with the explicit detail that the Pronunciada model could not be loaded and to check first-run connectivity, disk space and RAM. This identifies model-loading failure as the immediate cause; it does not establish which resource or network condition caused it. Subsequent runs #191 and #192 succeeded, and latest #202 is also green, so the failure did not persist in the latest verified run.
+- The latest 100-run Actions page contains 231 total runs; the 15 most recent feature runs were reviewed. Several rapid intermediate commits (#193–#201) were cancelled by concurrency while newer commits superseded them; they are not treated as failed tests. No failed jobs were present in run #202.
+- The pronunciation evaluation document remains explicit that Vietnamese learner recordings have not been independently labelled/evaluated. Real iPhone microphone E2E, viewport/device testing and public HTTPS backend deployment remain outstanding.
+- No code or Pages workflow was deployed. No change was made to `main`, PR #1, or the legacy website.
