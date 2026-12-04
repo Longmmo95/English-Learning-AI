@@ -1,6 +1,6 @@
 # English Learning AI — Implementation Roadmap
 
-Updated: 2026-12-02
+Updated: 2026-12-04
 
 ## Safety boundary
 
@@ -130,3 +130,12 @@ Still required before M1 is complete:
 - The latest 100-run Actions page contains 231 total runs; the 15 most recent feature runs were reviewed. Several rapid intermediate commits (#193–#201) were cancelled by concurrency while newer commits superseded them; they are not treated as failed tests. No failed jobs were present in run #202.
 - The pronunciation evaluation document remains explicit that Vietnamese learner recordings have not been independently labelled/evaluated. Real iPhone microphone E2E, viewport/device testing and public HTTPS backend deployment remain outstanding.
 - No code or Pages workflow was deployed. No change was made to `main`, PR #1, or the legacy website.
+
+
+## Audit update — 04/12/2026
+
+- Re-checked repository permissions and default branch, both feature branches, active branch ref and commit, recursive source tree, PR #1 and the latest Actions runs for the active work branch. The active work branch remains `feature/pronunciada-integration` at `bdade90b57075dae02a337427e996bc5d3531024`; the latest commit updates this roadmap only. The earlier 03/12 audit entry recorded its pre-update head `df53e26a7748d826c02765bbebef3dee5d3fe4b8`; that value is historical, not the current head.
+- Latest active-branch workflow is CI #204 (run ID `47022581859`) on `bdade90`, completed 03/12/2026 02:50:44 UTC with all five jobs successful: Backend API tests, Docker build/API health, Frontend syntax/integration, Pronunciada CPU word-level inference smoke test, and Hugging Face Gradio adapter syntax. The Pronunciada CPU job generated eSpeak audio, downloaded the pinned model and completed real CPU inference; earlier run #192 also exercised M4A upload through FastAPI with six aligned words and 21 phoneme probabilities.
+- Reviewed the latest 20 runs filtered to the active branch. Rapid intermediate runs #193–#201 were cancelled as newer commits superseded them; they are not test failures. The only failure in that recent page was #190 (run ID `46807057030`): backend, Gradio, Docker and frontend jobs passed; the Pronunciada job failed in its FastAPI smoke step with HTTP 503 because the model could not be loaded. Its log explicitly suggests first-run connectivity, disk space or RAM, but does not distinguish which condition caused it. Subsequent #191, #192 and #202 passed, and #204 is green; no retry or speculative source change is warranted.
+- PR #1 remains open/draft and targets `feature/interactive-flashcards` at `b8e14d607335da8c3e46a8e7b2db88c8a9ec171f`, not the active pronunciation branch. It remains unmerged; GitHub reports mergeability false/dirty. `main` remains `9f8314eb5a53686c79d15569b570f2acc35d4585`. No rebase, retarget, merge, Pages deployment, permission/configuration change or legacy-site operation was performed.
+- The recursive active-branch tree confirms the Pronunciada adapter, API tests, audio-recording module, responsive frontend, service worker, pronunciation evaluation protocol and third-party notices are present. Remaining release blockers are unchanged: actual iPhone Safari microphone E2E, real Vietnamese-accent learner validation with consent and independent labels, and a separately hosted HTTPS API. The synthetic CI smoke test verifies model execution, not learner accuracy.
