@@ -15,11 +15,11 @@ Website học tiếng Anh độc lập cho người Việt mới bắt đầu (A
 - Workflow mới đóng gói manifest, icon, service worker và `audio-recording.js`; bản Pages cũ có thể chưa có đủ các tệp này.
 - GitHub chỉ cho chạy `workflow_dispatch` từ giao diện khi workflow đã có trên nhánh mặc định. CI và Pages workflow hiện nằm trên các nhánh feature, chưa được đưa lên `main`; không tự sao chép workflow hoặc thay đổi nhánh mặc định. Việc xuất bản vẫn cần chủ repository chủ động duyệt.
 
-## CI đã xác minh mới nhất — 02/12/2026 (run #202)
-- Nhánh phát triển: `feature/pronunciada-integration`, commit `df53e26a7748d826c02765bbebef3dee5d3fe4b8`.
-- Latest feature CI #202: cả 5 job đều thành công: Backend API tests, Frontend syntax/integration, Hugging Face Gradio adapter, Pronunciada CPU word-level inference và Docker build/API health smoke test.
-- Pronunciada 1.1.7 chạy CPU Q4 qua FastAPI với tệp M4A eSpeak tổng hợp; workflow xác nhận pipeline suy luận word-level. Run #192 trước đó cũng đạt 5/5 jobs, với 6 từ căn chỉnh và 21 xác suất âm vị.
-- Smoke test dùng giọng eSpeak tổng hợp để xác nhận đường tải model, giải mã M4A và suy luận. Nó **không** đánh giá độ chính xác trên giọng người học Việt Nam.
+## CI đã xác minh mới nhất — 04/12/2026 (run #205)
+- Nhánh phát triển: `feature/pronunciada-integration`, commit `1ae5ebaa498fa8aba79a8b98d279581ec4aba787`.
+- [GitHub Actions #205](https://github.com/Longmmo95/English-Learning-AI/actions/runs/47250231825) hoàn tất thành công **5/5 jobs**: Backend API tests, Docker build/API smoke test, Hugging Face Gradio adapter syntax, Pronunciada CPU word-level inference smoke test và Frontend syntax/integration.
+- Pronunciada 1.1.7 chạy CPU Q4 qua FastAPI với tệp M4A eSpeak tổng hợp; CI xác nhận pipeline suy luận word-level hoạt động. Đây là kiểm thử tích hợp bằng giọng tổng hợp, **không** đánh giá độ chính xác trên giọng người học Việt Nam.
+- Không có job thất bại trong run #205; các run #203 và #201–#193 bị hủy khi commit mới thay thế theo cơ chế concurrency, không được tính là lỗi kiểm thử.
 - Chưa có kiểm thử end-to-end bằng micro trên iPhone thật và chưa triển khai backend HTTPS công khai.
 
 ## Tính năng hiện có
