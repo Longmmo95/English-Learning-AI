@@ -25,7 +25,7 @@ Website học tiếng Anh độc lập cho người Việt mới bắt đầu (A
 ## Tính năng hiện có
 - [x] Trang tổng quan và lộ trình 12 bài học A1, gồm 114 từ vựng, 60 mẫu câu song ngữ và 12 câu hỏi ngữ pháp: chào hỏi, gia đình, công việc hằng ngày, đồ ăn & thức uống, mua sắm, địa điểm & chỉ đường, số đếm & thời gian, nhà cửa, phương tiện, thời tiết & quần áo, sở thích và sức khỏe.
 - [x] Từ vựng, phiên âm IPA, mẫu câu song ngữ và đọc mẫu bằng Web Speech API.
-- [x] Luyện nghe hiểu A1: nghe câu bằng giọng đọc của trình duyệt, chọn nghĩa tiếng Việt, xem câu sai và luyện lại riêng các câu sai; không nhầm với chấm phát âm.
+- [x] Luyện nghe hiểu A1: nghe câu bằng giọng tiếng Anh tích hợp của trình duyệt, chọn tốc độ 0.75×/0.88×/1×, chọn nghĩa tiếng Việt, xem câu sai và luyện lại riêng các câu sai. Bộ phát chọn giọng English, theo dõi sự kiện bắt đầu/kết thúc/lỗi; không gửi âm thanh lên máy chủ hay dùng API trả phí.
 - [x] Thẻ ghi nhớ: lật thẻ, lọc từ chưa nhớ, xáo trộn, đặt lại tiến độ và lưu cục bộ.
 - [x] Luyện nói có chế độ dự phòng bằng nhận diện giọng nói của trình duyệt và đối chiếu văn bản (không chấm âm thanh). Khi cấu hình backend riêng, Pronunciada trả xác suất câu/từ/âm vị; giao diện có thể phát lại toàn bộ bản ghi và từng đoạn từ theo mốc thời gian engine trả về.
 - [x] URL backend chỉ chấp nhận HTTPS công khai hoặc HTTP trên loopback (`localhost`, `127.0.0.1`, `[::1]`); từ chối giao thức khác, thông tin đăng nhập, query và fragment.
@@ -45,6 +45,7 @@ Website học tiếng Anh độc lập cho người Việt mới bắt đầu (A
 - [ ] Triển khai backend HTTPS riêng có cài Pronunciada và model weights để website công khai có thể gửi âm thanh chấm điểm.
 
 ## Giới hạn cần biết
+- Phần nghe hiểu dùng Web Speech API/giọng TTS có sẵn trên thiết bị, không phải giọng ChatGPT và chất lượng phụ thuộc iOS/Safari cùng giọng English đã cài. Nếu iPhone không có tiếng, tải giọng English tại Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói; chưa thể xác nhận end-to-end trên iPhone thật nếu chưa thử trực tiếp.
 - Luyện nói trên trình duyệt vẫn là chế độ dự phòng, không phải chấm phát âm. API có hai engine tùy chọn: OpenPronounce 0.4.0 (điểm tổng câu) và Pronunciada 1.1.7 (xác suất câu/từ/âm vị); cần backend riêng và ffmpeg. Pronunciada dùng model ZIPA Q4 khoảng 52 MB, tải ở lần inference đầu. Các xác suất là ước lượng, cần kiểm định thêm với người học Việt Nam.
 - API FastAPI chưa được triển khai lên máy chủ công khai; GitHub Pages hiện chỉ xuất bản frontend tĩnh. Có thể chạy backend miễn phí trên máy cá nhân để thử nghiệm; không giả định có dịch vụ public luôn bật miễn phí.
 - Chưa có bộ ghi âm người học Việt Nam được gán nhãn độc lập; chưa thể xác nhận độ chính xác cho giọng Việt hoặc đặt ngưỡng đạt/trượt. Quy trình kiểm định dự kiến: [docs/PRONUNCIATION-VIETNAMESE-EVALUATION.md](docs/PRONUNCIATION-VIETNAMESE-EVALUATION.md).
