@@ -13,13 +13,13 @@ Website học tiếng Anh độc lập cho người Việt mới bắt đầu (A
 - Để tránh tự động xuất bản thay đổi chưa được anh duyệt, workflow Pages hiện chỉ cho phép chạy thủ công và yêu cầu xác nhận rõ ràng trước khi deploy công khai.
 - Lần cập nhật này không chạy deploy. URL công khai hiện tại giữ nguyên bản đã xuất bản trước đó cho đến khi chủ repository chủ động xác nhận một lần xuất bản mới.
 - Workflow mới đóng gói manifest, icon, service worker và `audio-recording.js`; bản Pages cũ có thể chưa có đủ các tệp này.
-- GitHub chỉ cho chạy `workflow_dispatch` từ giao diện khi workflow đã có trên nhánh mặc định. CI và Pages workflow hiện nằm trên các nhánh feature, chưa được đưa lên `main`; không tự sao chép workflow hoặc thay đổi nhánh mặc định. Việc xuất bản vẫn cần chủ repository chủ động duyệt.
+- Workflow Pages `.github/workflows/pages-preview.yml` chỉ có trên nhánh feature; kiểm tra `main` trả 404 cho đường dẫn này. GitHub yêu cầu workflow `workflow_dispatch` phải có trên nhánh mặc định trước khi có thể chạy thủ công. Vì nguyên tắc không sửa `main`/không merge PR, lần xuất bản mới đang chờ chủ repository cho phép thêm riêng workflow triển khai tối thiểu lên `main` hoặc tự thêm file đó. Khi chạy, workflow checkout nội dung từ nhánh feature và yêu cầu xác nhận `confirm_public_publish=true`; không thay đổi mã ứng dụng trên `main`.
 
-## CI đã xác minh mới nhất — 04/12/2026 (run #205)
-- Nhánh phát triển: `feature/pronunciada-integration`, commit `1ae5ebaa498fa8aba79a8b98d279581ec4aba787`.
-- [Latest feature CI #205](https://github.com/Longmmo95/English-Learning-AI/actions/runs/47250231825) hoàn tất thành công **5/5 jobs**: Backend API tests, Docker build/API smoke test, Hugging Face Gradio adapter syntax, Pronunciada CPU word-level inference smoke test và Frontend syntax/integration.
+## CI đã xác minh mới nhất — 08/12/2026 (run #213)
+- Nhánh phát triển: `feature/pronunciada-integration`, commit `7f000f7db2c2b419cf9f78c760723eff4dfa934a`.
+- [Latest feature CI #213](https://github.com/Longmmo95/English-Learning-AI/actions/runs/47978118295) hoàn tất thành công **5/5 jobs**: Backend API tests, Docker build/API smoke test, Hugging Face Gradio adapter syntax, Pronunciada CPU word-level inference smoke test và Frontend syntax/integration.
 - Pronunciada 1.1.7 chạy CPU Q4 qua FastAPI với tệp M4A eSpeak tổng hợp; CI xác nhận pipeline suy luận word-level hoạt động. Đây là kiểm thử tích hợp bằng giọng tổng hợp, **không** đánh giá độ chính xác trên giọng người học Việt Nam.
-- Không có job thất bại trong run #205; các run #203 và #201–#193 bị hủy khi commit mới thay thế theo cơ chế concurrency, không được tính là lỗi kiểm thử.
+- Không có job thất bại trong run #213. Run #212 phát hiện một test sai kỳ vọng về chọn giọng tiếng Anh; hàm chọn giọng đã được sửa và run #213 xác nhận toàn bộ 5 jobs thành công.
 - Chưa có kiểm thử end-to-end bằng micro trên iPhone thật và chưa triển khai backend HTTPS công khai.
 
 ## Tính năng hiện có
@@ -29,7 +29,7 @@ Website học tiếng Anh độc lập cho người Việt mới bắt đầu (A
 - [x] Thẻ ghi nhớ: lật thẻ, lọc từ chưa nhớ, xáo trộn, đặt lại tiến độ và lưu cục bộ.
 - [x] Luyện nói có chế độ dự phòng bằng nhận diện giọng nói của trình duyệt và đối chiếu văn bản (không chấm âm thanh). Khi cấu hình backend riêng, Pronunciada trả xác suất câu/từ/âm vị; giao diện có thể phát lại toàn bộ bản ghi và từng đoạn từ theo mốc thời gian engine trả về.
 - [x] URL backend chỉ chấp nhận HTTPS công khai hoặc HTTP trên loopback (`localhost`, `127.0.0.1`, `[::1]`); từ chối giao thức khác, thông tin đăng nhập, query và fragment.
-- [x] Bộ ghi âm chọn MIME theo khả năng trình duyệt (ưu tiên WebM/Opus, hỗ trợ MP4/M4A cho Safari và OGG), ánh xạ đúng phần mở rộng backend và từ chối MIME không nhận diện; 6 Node unit tests bao phủ lựa chọn định dạng. Chưa kiểm thử trên iPhone thật.
+- [x] Bộ ghi âm chọn MIME theo khả năng trình duyệt (ưu tiên WebM/Opus, hỗ trợ MP4/M4A cho Safari và OGG), ánh xạ đúng phần mở rộng backend và từ chối MIME không nhận diện; 11 Node unit tests bao phủ lựa chọn định dạng, chọn giọng English và vòng đời phát âm thanh. Chưa kiểm thử trên iPhone thật.
 - [x] Bài ôn tập từ vựng; tiến độ bài học, thời gian học và chuỗi ngày học được lưu cục bộ trên thiết bị.
 - [x] Sao lưu tiến độ bằng tệp JSON và gộp tiến độ từ thiết bị khác; không cần tài khoản hoặc dịch vụ đồng bộ đám mây.
 - [x] Service worker ưu tiên tải HTML/CSS/JavaScript mới từ mạng và cập nhật cache; khi mất mạng hoặc máy chủ tạm lỗi, dùng bản cache gần nhất. API không được đưa vào cache.
