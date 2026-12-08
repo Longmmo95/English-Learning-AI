@@ -55,6 +55,10 @@ jobs:
           assert "audio-recording.js" in html and html.index("audio-recording.js") < html.index("app.js")
           assert "./audio-recording.js" in sw
           assert "selectSupportedMimeType" in app and "extensionForMimeType" in app
+          assert "speakText" in audio and "selectEnglishVoice" in audio
+          assert "window.ELAAudioRecording.speakText" in app
+          assert "onStart" in app and "onEnd" in app and "onError" in app
+          assert "listen-speed" in app and "0.75" in app and "1×" in app
           assert "normalizeApiBase" in audio and "normalizeApiBase" in app
           assert '"audio/mp4"' in audio and "extensionForMimeType" in audio
           assert "CACHE_NAME" in sw and 'url.pathname.includes("/api/")' in sw
