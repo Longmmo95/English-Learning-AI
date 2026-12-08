@@ -100,10 +100,14 @@
     const available = Array.isArray(voices) ? voices : [];
     const target = String(language || "en-US").toLowerCase();
     const primary = target.split("-")[0];
-    return available.find(voice => String(voice.lang || "").toLowerCase() === target)
-      || available.find(voice => String(voice.lang || "").toLowerCase().startsWith(primary + "-"))
-      || available.find(voice => String(voice.lang || "").toLowerCase().startsWith("en"))
-      || null;
+    const exact = available.find(voice => String(voice.lang || "").toLowerCase() === target);
+    if (exact) return exact;
+    const sameLanguage = available.find(voice => String(voice.lang || "").toLowerCase().startsWith(primary + "-")
+      || String(voice.lang || "").toLowerCase() === primary);
+    if (sameLanguage) return sameLanguage;
+    return primary === "en"
+      ? available.find(voice => String(voice.lang || "").toLowerCase().startsWith("en")) || null
+      : null;
   }
 
   function speakText(text, options, environment) {
