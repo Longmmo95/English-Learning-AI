@@ -58,9 +58,32 @@ function flushStudyTime(){
 setInterval(()=>{if(!document.hidden){const now=Date.now();sessionSeconds+=Math.max(0,Math.floor((now-lastTick)/1000));lastTick=now;if(sessionSeconds>=60){totalSeconds+=sessionSeconds;sessionSeconds=0;localStorage.setItem(keys.minutes,String(totalSeconds));updateProgress()}}else lastTick=Date.now()},15000);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)flushStudyTime();else lastTick=Date.now()});
 window.addEventListener("beforeunload",flushStudyTime);
-function say(text){
- if(!("speechSynthesis" in window)){alert("Trình duyệt chưa hỗ trợ đọc văn bản. Hãy thử Chrome hoặc Edge.");return}
- speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.88;speechSynthesis.speak(u);markStudyDay();
+function say(text,options={}){
+ const playback=window.ELAAudioRecording&&window.ELAAudioRecording.speakText;
+ if(typeof playback==="function"){
+  const result=playback(text,{
+   lang:"en-US",
+   rate:options.rate===undefined?0.88:options.rate,
+   onStart:()=>{if(typeof options.onStart==="function")options.onStart()},
+   onEnd:()=>{if(typeof options.onEnd==="function")options.onEnd()},
+   onError:event=>{if(typeof options.onError==="function")options.onError(event)}
+  });
+  if(result.ok){markStudyDay();return true}
+  if(typeof options.onError==="function")options.onError({error:result.reason});
+  else if(result.reason==="unsupported")alert("Trình duyệt chưa hỗ trợ đọc văn bản. Hãy thử Safari mới nhất, Chrome hoặc Edge.");
+  return false;
+ }
+ if(!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined"){
+  if(typeof options.onError==="function")options.onError({error:"unsupported"});
+  else alert("Trình duyệt chưa hỗ trợ đọc văn bản. Hãy thử Safari mới nhất, Chrome hoặc Edge.");
+  return false;
+ }
+ try{
+  const utterance=new SpeechSynthesisUtterance(text);utterance.lang="en-US";utterance.rate=options.rate===undefined?0.88:options.rate;
+  utterance.onstart=options.onStart||null;utterance.onend=options.onEnd||null;utterance.onerror=options.onError||null;
+  if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();
+  speechSynthesis.speak(utterance);if(speechSynthesis.paused)speechSynthesis.resume();markStudyDay();return true;
+ }catch(error){if(typeof options.onError==="function")options.onError({error:"synthesis-failed",cause:error});return false}
 }
 function show(name){
  if(name!=="speaking"&&typeof window.stopSpeakingCapture==="function"){window.stopSpeakingCapture();window.stopSpeakingCapture=null}
@@ -105,7 +128,7 @@ function vocabulary(){
 
 function listening(){
  const all=lessons.flatMap(l=>l.phrases.map(p=>({lesson:l.title,english:p[0],vietnamese:p[1]})));
- let questions=[],index=0,score=0,wrongQuestions=[];
+ let questions=[],index=0,score=0,wrongQuestions=[],playbackWatchdog=null;
  function makeQuestions(){
   questions=[...all].sort(()=>Math.random()-.5).slice(0,8).map(question=>{
    const distractors=[...new Set(all.filter(item=>item.vietnamese!==question.vietnamese).map(item=>item.vietnamese))].sort(()=>Math.random()-.5).slice(0,3);
@@ -114,6 +137,7 @@ function listening(){
   index=0;score=0;wrongQuestions=[];render();
  }
  function render(){
+  if(playbackWatchdog){clearTimeout(playbackWatchdog);playbackWatchdog=null;}
   if(index>=questions.length){
    const missedHtml=wrongQuestions.length
     ? `<div class="word"><b>Câu cần luyện lại (${wrongQuestions.length})</b>${wrongQuestions.map(item=>`<p><b>${item.english}</b><br>${item.vietnamese}</p>`).join("")}</div>`
@@ -128,11 +152,39 @@ function listening(){
    return;
   }
   const q=questions[index];
-  box.innerHTML='<p class="eyebrow">NGHE HIỂU · A1</p><div class="flash-head"><div><h2>Nghe và chọn nghĩa</h2><p class="muted">'+q.lesson+'</p></div><span class="flash-count">'+(index+1)+' / '+questions.length+'</span></div><div class="flash-progress"><span style="width:'+Math.round(index/questions.length*100)+'%"></span></div><div class="word"><p><b>1.</b> Nghe câu tiếng Anh, sau đó chọn nghĩa đúng bằng tiếng Việt.</p><div class="flash-actions"><button class="action flash-reveal" id="listen-play">🔊 Phát câu</button><button class="action" id="listen-replay">↻ Nghe lại</button></div><p id="listen-transcript" class="muted" aria-live="polite">Nội dung câu sẽ hiện sau khi bạn trả lời.</p></div><div class="word"><b>Chọn nghĩa phù hợp</b><div class="listening-options">'+q.options.map((option,i)=>'<button class="action listening-choice" data-listening-option="'+i+'">'+option+'</button>').join("")+'</div><p id="listen-feedback" class="muted" aria-live="polite">Bạn có thể nghe lại trước khi chọn.</p><button class="action" id="listen-next" disabled>'+(index===questions.length-1?'Xem kết quả':'Câu tiếp theo →')+'</button></div><p class="muted">Giọng đọc dùng Web Speech API của thiết bị, có thể khác nhau tùy trình duyệt và giọng đã cài. Bài này kiểm tra nghe hiểu nghĩa, không chấm phát âm.</p>';
+  box.innerHTML='<p class="eyebrow">NGHE HIỂU · A1</p><div class="flash-head"><div><h2>Nghe và chọn nghĩa</h2><p class="muted">'+q.lesson+'</p></div><span class="flash-count">'+(index+1)+' / '+questions.length+'</span></div><div class="flash-progress"><span style="width:'+Math.round(index/questions.length*100)+'%"></span></div><div class="word"><p><b>1.</b> Nghe câu tiếng Anh, sau đó chọn nghĩa đúng bằng tiếng Việt.</p><div class="flash-actions"><label for="listen-speed">Tốc độ nghe</label><select id="listen-speed" class="action"><option value="0.75">Chậm · 0.75×</option><option value="0.88" selected>Vừa · 0.88×</option><option value="1">Tự nhiên · 1×</option></select><button class="action flash-reveal" id="listen-play">🔊 Phát câu</button><button class="action" id="listen-replay">↻ Nghe lại</button></div><p id="listen-transcript" class="muted" aria-live="polite">Nội dung câu sẽ hiện sau khi bạn trả lời.</p></div><div class="word"><b>Chọn nghĩa phù hợp</b><div class="listening-options">'+q.options.map((option,i)=>'<button class="action listening-choice" data-listening-option="'+i+'">'+option+'</button>').join("")+'</div><p id="listen-feedback" class="muted" aria-live="polite">Chạm “Phát câu” để nghe. Nếu không có tiếng, kiểm tra âm lượng và giọng English trên thiết bị.</p><button class="action" id="listen-next" disabled>'+(index===questions.length-1?'Xem kết quả':'Câu tiếp theo →')+'</button></div><p class="muted">Âm thanh dùng giọng tiếng Anh tích hợp của thiết bị, không gửi bản ghi lên máy chủ và không dùng API trả phí. Bài này kiểm tra nghe hiểu nghĩa, không chấm phát âm.</p>';
   const feedback=$("#listen-feedback"),transcript=$("#listen-transcript");
   const play=()=>{
-   if(!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined"){feedback.textContent="Thiết bị chưa hỗ trợ đọc tiếng Anh. Hãy thử Chrome hoặc Edge.";return;}
-   say(q.english);
+   if(playbackWatchdog)clearTimeout(playbackWatchdog);
+   let didStart=false;
+   feedback.textContent="Đang yêu cầu thiết bị phát giọng tiếng Anh…";
+   playbackWatchdog=setTimeout(()=>{
+    if(!didStart)feedback.textContent="Thiết bị chưa xác nhận phát âm thanh. Hãy kiểm tra âm lượng, tải giọng English rồi chạm “Nghe lại”.";
+   },6000);
+   const started=say(q.english,{
+    rate:Number($("#listen-speed").value),
+    onStart:()=>{
+     didStart=true;if(playbackWatchdog){clearTimeout(playbackWatchdog);playbackWatchdog=null;}
+     feedback.textContent="🔊 Đang phát câu tiếng Anh…";
+    },
+    onEnd:()=>{
+     if(playbackWatchdog){clearTimeout(playbackWatchdog);playbackWatchdog=null;}
+     feedback.textContent="Đã phát xong. Chọn nghĩa phù hợp hoặc nghe lại.";
+    },
+    onError:event=>{
+     if(playbackWatchdog){clearTimeout(playbackWatchdog);playbackWatchdog=null;}
+     const code=event&&event.error||"";
+     const messages={
+      unsupported:"Trình duyệt này chưa hỗ trợ đọc tiếng Anh. Hãy cập nhật Safari hoặc thử Chrome.",
+      "voice-unavailable":"Thiết bị chưa có giọng English khả dụng. Trên iPhone, vào Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói để tải giọng English.",
+      "language-unavailable":"Thiết bị chưa có giọng tiếng Anh. Hãy cài giọng English trong Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói.",
+      "synthesis-failed":"Thiết bị không khởi động được bộ đọc. Hãy tải lại trang và thử lại.",
+      network:"Bộ đọc giọng nói báo lỗi mạng. Kiểm tra kết nối và thử lại."
+     };
+     feedback.textContent=messages[code]||"Không phát được âm thanh ("+code+"). Kiểm tra âm lượng/giọng English của thiết bị rồi thử lại.";
+    }
+   });
+   if(!started){if(playbackWatchdog){clearTimeout(playbackWatchdog);playbackWatchdog=null;}feedback.textContent="Không khởi động được âm thanh. Hãy thử lại sau khi chạm vào nút phát.";}
   };
   $("#listen-play").onclick=play;$("#listen-replay").onclick=play;
   box.querySelectorAll("[data-listening-option]").forEach(button=>button.onclick=()=>{
