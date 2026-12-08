@@ -15,9 +15,7 @@
     for (const mimeType of PREFERRED_MIME_TYPES) {
       try {
         if (MediaRecorderCtor.isTypeSupported(mimeType)) return mimeType;
-      } catch (_) {
-        // A browser may reject an optional MIME probe; continue to the next format.
-      }
+      } catch (_) {}
     }
     return "";
   }
@@ -98,6 +96,61 @@
     }
   }
 
+  function selectEnglishVoice(voices, language) {
+    const available = Array.isArray(voices) ? voices : [];
+    const target = String(language || "en-US").toLowerCase();
+    const primary = target.split("-")[0];
+    return available.find(voice => String(voice.lang || "").toLowerCase() === target)
+      || available.find(voice => String(voice.lang || "").toLowerCase().startsWith(primary + "-"))
+      || available.find(voice => String(voice.lang || "").toLowerCase().startsWith("en"))
+      || null;
+  }
+
+  function speakText(text, options, environment) {
+    const settings = options && typeof options === "object" ? options : {};
+    const host = environment || root;
+    const synth = host && host.speechSynthesis;
+    const Utterance = host && host.SpeechSynthesisUtterance;
+    const phrase = String(text || "").trim();
+    if (!phrase) return { ok: false, reason: "empty" };
+    if (!synth || typeof synth.speak !== "function" || typeof Utterance !== "function") {
+      return { ok: false, reason: "unsupported" };
+    }
+    try {
+      const utterance = new Utterance(phrase);
+      const language = String(settings.lang || "en-US");
+      const requestedRate = Number(settings.rate);
+      utterance.lang = language;
+      utterance.rate = Number.isFinite(requestedRate) ? Math.min(1.15, Math.max(0.65, requestedRate)) : 0.88;
+      utterance.pitch = 1;
+      utterance.volume = 1;
+      let voices = [];
+      try { voices = typeof synth.getVoices === "function" ? synth.getVoices() : []; } catch (_) {}
+      const voice = selectEnglishVoice(voices, language);
+      if (voice) utterance.voice = voice;
+      if (typeof settings.onStart === "function") utterance.onstart = settings.onStart;
+      if (typeof settings.onEnd === "function") utterance.onend = settings.onEnd;
+      if (typeof settings.onError === "function") {
+        utterance.onerror = event => {
+          const code = event && event.error;
+          if (code === "canceled" || code === "interrupted") return;
+          settings.onError(event || { error: "synthesis-failed" });
+        };
+      }
+      // Avoid cancelling an idle synthesizer: iOS Safari can drop the first
+      // utterance after an unnecessary cancel(). Cancel only an active queue.
+      if (synth.speaking || synth.pending) {
+        try { synth.cancel(); } catch (_) {}
+      }
+      synth.speak(utterance);
+      if (synth.paused && typeof synth.resume === "function") synth.resume();
+      return { ok: true, utterance, voice: voice || null };
+    } catch (error) {
+      if (typeof settings.onError === "function") settings.onError({ error: "synthesis-failed", cause: error });
+      return { ok: false, reason: "synthesis-failed", error };
+    }
+  }
+
   function normalizeApiBase(value) {
     let url;
     try {
@@ -116,7 +169,7 @@
     return url.origin + url.pathname.replace(/\/+$/, "");
   }
 
-  const api = Object.freeze({ selectSupportedMimeType, extensionForMimeType, normalizeApiBase, shouldShowPronunciationScores, pronunciationHintVi });
+  const api = Object.freeze({ selectSupportedMimeType, extensionForMimeType, normalizeApiBase, shouldShowPronunciationScores, pronunciationHintVi, selectEnglishVoice, speakText });
   if (root) root.ELAAudioRecording = api;
   if (typeof module === "object" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : null);
