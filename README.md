@@ -17,9 +17,9 @@ Website học tiếng Anh độc lập cho người Việt mới bắt đầu (A
 
 ## CI đã xác minh mới nhất — 08/12/2026 (run #213)
 - Nhánh phát triển: `feature/pronunciada-integration`, commit `7f000f7db2c2b419cf9f78c760723eff4dfa934a`.
-- [Latest feature CI #213](https://github.com/Longmmo95/English-Learning-AI/actions/runs/47978118295) hoàn tất thành công **5/5 jobs**: Backend API tests, Docker build/API smoke test, Hugging Face Gradio adapter syntax, Pronunciada CPU word-level inference smoke test và Frontend syntax/integration.
+- [Latest feature CI #214](https://github.com/Longmmo95/English-Learning-AI/actions/runs/47978721228) hoàn tất thành công **5/5 jobs** tại commit `b1937306e1c7f6bd39af7659908c04978f3576c0`: Backend API tests, Docker build/API smoke test, Hugging Face Gradio adapter syntax, Pronunciada CPU word-level inference smoke test và Frontend syntax/integration.
 - Pronunciada 1.1.7 chạy CPU Q4 qua FastAPI với tệp M4A eSpeak tổng hợp; CI xác nhận pipeline suy luận word-level hoạt động. Đây là kiểm thử tích hợp bằng giọng tổng hợp, **không** đánh giá độ chính xác trên giọng người học Việt Nam.
-- Không có job thất bại trong run #213. Run #212 phát hiện một test sai kỳ vọng về chọn giọng tiếng Anh; hàm chọn giọng đã được sửa và run #213 xác nhận toàn bộ 5 jobs thành công.
+- Không có job thất bại trong run #214; cả 5 job đều hoàn tất thành công.
 - Chưa có kiểm thử end-to-end bằng micro trên iPhone thật và chưa triển khai backend HTTPS công khai.
 
 ## Tính năng hiện có
