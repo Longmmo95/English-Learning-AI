@@ -15,11 +15,11 @@ Website học tiếng Anh độc lập cho người Việt mới bắt đầu (A
 - Workflow mới đóng gói manifest, icon, service worker và `audio-recording.js`; bản Pages cũ có thể chưa có đủ các tệp này.
 - Workflow Pages `.github/workflows/pages-preview.yml` chỉ có trên nhánh feature; kiểm tra `main` trả 404 cho đường dẫn này. GitHub yêu cầu workflow `workflow_dispatch` phải có trên nhánh mặc định trước khi có thể chạy thủ công. Vì nguyên tắc không sửa `main`/không merge PR, lần xuất bản mới đang chờ chủ repository cho phép thêm riêng workflow triển khai tối thiểu lên `main` hoặc tự thêm file đó. Khi chạy, workflow checkout nội dung từ nhánh feature và yêu cầu xác nhận `confirm_public_publish=true`; không thay đổi mã ứng dụng trên `main`.
 
-## CI đã xác minh mới nhất — 08/12/2026 (run #213)
-- Nhánh phát triển: `feature/pronunciada-integration`, commit `7f000f7db2c2b419cf9f78c760723eff4dfa934a`.
-- [Latest feature CI #214](https://github.com/Longmmo95/English-Learning-AI/actions/runs/47978721228) hoàn tất thành công **5/5 jobs** tại commit `b1937306e1c7f6bd39af7659908c04978f3576c0`: Backend API tests, Docker build/API smoke test, Hugging Face Gradio adapter syntax, Pronunciada CPU word-level inference smoke test và Frontend syntax/integration.
+## CI đã xác minh mới nhất — 09/12/2026 (run #215)
+- Nhánh phát triển: `feature/pronunciada-integration`, commit `06e7e8aba398e2cbdc56365ca6320f405a9214ff`.
+- [Latest feature CI #215](https://github.com/Longmmo95/English-Learning-AI/actions/runs/48219667365) hoàn tất thành công **5/5 jobs** tại commit `06e7e8aba398e2cbdc56365ca6320f405a9214ff`: Backend API tests, Docker build/API smoke test, Hugging Face Gradio adapter syntax, Pronunciada CPU word-level inference smoke test và Frontend syntax/integration.
 - Pronunciada 1.1.7 chạy CPU Q4 qua FastAPI với tệp M4A eSpeak tổng hợp; CI xác nhận pipeline suy luận word-level hoạt động. Đây là kiểm thử tích hợp bằng giọng tổng hợp, **không** đánh giá độ chính xác trên giọng người học Việt Nam.
-- Không có job thất bại trong run #214; cả 5 job đều hoàn tất thành công.
+- Không có job thất bại trong run #215; cả 5 job đều hoàn tất thành công.
 - Chưa có kiểm thử end-to-end bằng micro trên iPhone thật và chưa triển khai backend HTTPS công khai.
 
 ## Tính năng hiện có
