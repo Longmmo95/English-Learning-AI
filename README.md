@@ -15,12 +15,12 @@ Website học tiếng Anh độc lập cho người Việt mới bắt đầu (A
 - Workflow mới đóng gói manifest, icon, service worker và `audio-recording.js`; bản Pages cũ có thể chưa có đủ các tệp này.
 - Workflow Pages `.github/workflows/pages-preview.yml` chỉ có trên nhánh feature; kiểm tra `main` trả 404 cho đường dẫn này. GitHub yêu cầu workflow `workflow_dispatch` phải có trên nhánh mặc định trước khi có thể chạy thủ công. Vì nguyên tắc không sửa `main`/không merge PR, lần xuất bản mới đang chờ chủ repository cho phép thêm riêng workflow triển khai tối thiểu lên `main` hoặc tự thêm file đó. Khi chạy, workflow checkout nội dung từ nhánh feature và yêu cầu xác nhận `confirm_public_publish=true`; không thay đổi mã ứng dụng trên `main`.
 
-## CI đã xác minh mới nhất — 09/12/2026 (run #215)
-- Nhánh phát triển: `feature/pronunciada-integration`, commit `06e7e8aba398e2cbdc56365ca6320f405a9214ff`.
-- [Latest feature CI #215](https://github.com/Longmmo95/English-Learning-AI/actions/runs/48219667365) hoàn tất thành công **5/5 jobs** tại commit `06e7e8aba398e2cbdc56365ca6320f405a9214ff`: Backend API tests, Docker build/API smoke test, Hugging Face Gradio adapter syntax, Pronunciada CPU word-level inference smoke test và Frontend syntax/integration.
-- Pronunciada 1.1.7 chạy CPU Q4 qua FastAPI với tệp M4A eSpeak tổng hợp; CI xác nhận pipeline suy luận word-level hoạt động. Đây là kiểm thử tích hợp bằng giọng tổng hợp, **không** đánh giá độ chính xác trên giọng người học Việt Nam.
-- Không có job thất bại trong run #215; cả 5 job đều hoàn tất thành công.
-- Chưa có kiểm thử end-to-end bằng micro trên iPhone thật và chưa triển khai backend HTTPS công khai.
+## CI đã xác minh mới nhất — 12/12/2026 (run #216)
+- Nhánh phát triển: `feature/pronunciada-integration`, commit `9c404a77ee76215cda50a75b07b8525740009933`.
+- [Latest feature CI #216](https://github.com/Longmmo95/English-Learning-AI/actions/runs/48700542585) hoàn tất thành công **5/5 jobs**: Backend API tests, Docker build/API smoke test, Hugging Face Gradio adapter syntax, Pronunciada CPU word-level inference smoke test và Frontend syntax/integration.
+- Job Pronunciada đã tạo fixture M4A kiểu Safari, tải và chạy inference CPU qua FastAPI; job Docker build và kiểm tra health cũng thành công.
+- Không có job thất bại trong run #216; không có log lỗi cần xử lý.
+- Đây là kiểm thử tích hợp bằng âm thanh eSpeak tổng hợp, **không** đánh giá độ chính xác trên giọng người học Việt Nam. Chưa có kiểm thử end-to-end bằng micro trên iPhone thật và chưa triển khai backend HTTPS công khai.
 
 ## Tính năng hiện có
 - [x] Trang tổng quan và lộ trình 12 bài học A1, gồm 114 từ vựng, 60 mẫu câu song ngữ và 12 câu hỏi ngữ pháp: chào hỏi, gia đình, công việc hằng ngày, đồ ăn & thức uống, mua sắm, địa điểm & chỉ đường, số đếm & thời gian, nhà cửa, phương tiện, thời tiết & quần áo, sở thích và sức khỏe.
