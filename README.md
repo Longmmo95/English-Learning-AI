@@ -15,11 +15,11 @@ Website học tiếng Anh độc lập cho người Việt mới bắt đầu (A
 - Workflow mới đóng gói manifest, icon, service worker và `audio-recording.js`; bản Pages cũ có thể chưa có đủ các tệp này.
 - Workflow Pages `.github/workflows/pages-preview.yml` chỉ có trên nhánh feature; kiểm tra `main` trả 404 cho đường dẫn này. GitHub yêu cầu workflow `workflow_dispatch` phải có trên nhánh mặc định trước khi có thể chạy thủ công. Vì nguyên tắc không sửa `main`/không merge PR, lần xuất bản mới đang chờ chủ repository cho phép thêm riêng workflow triển khai tối thiểu lên `main` hoặc tự thêm file đó. Khi chạy, workflow checkout nội dung từ nhánh feature và yêu cầu xác nhận `confirm_public_publish=true`; không thay đổi mã ứng dụng trên `main`.
 
-## CI đã xác minh mới nhất — 15/12/2026 (run #218)
-- Nhánh phát triển: `feature/pronunciada-integration`, commit `8d34d866deb4cacfcbcd7affb3cfceef0869945b`.
-- [Latest feature CI #218](https://github.com/Longmmo95/English-Learning-AI/actions/runs/49056178165) hoàn tất thành công **5/5 jobs**: Backend API tests, Docker build/API smoke test, Hugging Face Gradio adapter syntax, Pronunciada CPU word-level inference smoke test và Frontend syntax/integration.
+## CI đã xác minh mới nhất — 16/12/2026 (run #219)
+- Nhánh phát triển: `feature/pronunciada-integration`, commit `10b4097d8fb9a9064b3d3912005029cdb0fd6cc8`.
+- [Latest feature CI #219](https://github.com/Longmmo95/English-Learning-AI/actions/runs/49446713352) hoàn tất thành công **5/5 jobs**: Backend API tests, Docker build/API smoke test, Hugging Face Gradio adapter syntax, Pronunciada CPU word-level inference smoke test và Frontend syntax/integration.
 - Job Pronunciada đã tạo fixture M4A kiểu Safari, tải và chạy inference CPU qua FastAPI; job Docker build và kiểm tra health cũng thành công.
-- Không có job thất bại trong run #218; cả 5 job đều hoàn tất thành công.
+- Không có job thất bại trong run #219; cả 5 job đều hoàn tất thành công.
 - Đây là kiểm thử tích hợp bằng âm thanh eSpeak tổng hợp, **không** đánh giá độ chính xác trên giọng người học Việt Nam. Chưa có kiểm thử end-to-end bằng micro trên iPhone thật và chưa triển khai backend HTTPS công khai.
 
 ## Tính năng hiện có
